@@ -964,6 +964,173 @@ select.campo option{background:#1c1c1e;color:#fff}
   .nav svg,#config-btn svg{width:19px;height:19px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Revisão de design e movimento (28/11/2026), na linha do JARVIS =====
+   Uma ação branca por tela, laranja só no que está ativo, o título no topo da ilha, as mesmas margens em
+   todas as telas. Movimento: tudo nasce de algum lugar e assenta com uma mola leve; entradas curtas (até
+   ~0,45 s); quem trabalha tem uma luz que dá a volta; nada se mexe com o app parado. */
+:root{--mola:cubic-bezier(.34,1.45,.64,1);--suave:cubic-bezier(.22,1,.36,1);
+  --iso-top:#3a3a3c;--iso-esq:#2c2c2e;--iso-dir:#1f1f21;--iso-linha:#8e8e93;--iso-fant:#48484a;--iso-chao:#161618;
+  --lv-latim:#d1d1d6;--lv-violino:#8e8e93;--lv-ambos:#ffffff;--lv-estudo:#636366}
+.iso-escuro{--iso-top:#3a3a3c;--iso-esq:#2c2c2e;--iso-dir:#1f1f21;--iso-linha:#8e8e93;--iso-fant:#48484a;--iso-chao:#161618}
+
+/* Topo da ilha: o nome da seção, o tempo litúrgico e a data */
+.topo{max-width:1160px;margin:0 auto 18px;align-items:center}
+.topo-esq{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-width:0}
+.topo-tit{margin:0;font-size:16px;font-weight:700;line-height:1.3}
+.lit{flex-wrap:wrap;gap:0 6px}
+#lit{display:inline-flex;align-items:center;gap:7px}
+.data-hoje::before{content:"· "}
+
+/* Páginas: a mesma largura da tela Hoje; o título já está no topo, a explicação fica discreta */
+.pagina{max-width:1160px}
+.pagina > div:first-child > .rot,.pagina > div:first-child > .h2{display:none}
+.intro{margin:0;max-width:80ch;font-size:13px;color:var(--tx3)}
+.pagina > div:first-child{display:grid;gap:10px;justify-items:start}
+
+/* Selos: sem laranja nem vermelho no que está parado */
+.pill{height:21px;font-size:11.5px;font-weight:600}
+.pill.rubro,.pill.aviso{background:var(--sup);color:#fff;border-color:transparent}
+.tag{height:21px;font-size:11.5px}
+.num.rubro b{color:var(--tx)}
+
+/* Hoje: as três práticas lado a lado; no celular, as práticas vêm antes dos números */
+.praticas{grid-template-columns:repeat(auto-fit,minmax(236px,1fr))}
+.pratica{position:relative;padding:16px}
+.banner{padding:14px 18px}
+.banner-prog{display:none}
+@media (max-width:1180px){.conteudo{grid-template-areas:"banner" "vista" "lado"}}
+
+.plano-lista div{min-width:0}
+.plano-lista div > span{flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plano-lista small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Estante: livros que se veem; o de hoje em laranja */
+.iso .livro.hoje{--lv:var(--ac) !important}
+
+/* Letras pequenas: nada abaixo de 11 px, o que se lê em 12,5 */
+.it-meta,.ex-t small,.ss-t small,.ck small,.foco small,.plano-lista small,.legenda,.cls-legenda,.est-n,.est-txt,.mem-rot{font-size:12.5px}
+.grupo-rot{font-size:11.5px}
+.cap small{font-size:11px}
+.cls-chip small,.salvo,.dic-dica{font-size:12px}
+.cls-rot,.cls-arte .ct{font-size:11px}
+.cls-ano{font-size:11px;fill:var(--tx2)}
+
+/* Caixas de marcar dos formulários: pílulas que acendem */
+label.chip{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none}
+label.chip input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+label.chip:has(input:checked){background:#fff;color:#000;border-color:#fff}
+label.chip:has(input:focus-visible){outline:2px solid var(--ac);outline-offset:2px}
+
+/* Linha do tempo: as influências só da obra escolhida */
+.cls-inf{stroke:#fff;stroke-opacity:.6;stroke-width:1.4}
+.cls-seta{fill:#fff;fill-opacity:.8}
+
+/* ---------- Movimento ---------- */
+@property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes giro{to{--giro:360deg}}
+@keyframes ilha-desce{from{opacity:0;transform:translateY(-28px) scale(.94,.88)}}
+@keyframes vista-entra{from{opacity:0;transform:translateY(10px) scale(.99)}}
+@keyframes cartao-entra{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes pop{from{opacity:0;transform:scale(.86)}}
+@keyframes estalo{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes no-entra{from{opacity:0;transform:scale(.55)}}
+@keyframes liga-desenha{from{stroke-dashoffset:1}}
+@keyframes fundo-entra{from{opacity:0}}
+@keyframes encher{from{transform:scaleX(0)}}
+@keyframes anel-enche{from{stroke-dashoffset:150.8}}
+@keyframes passo-entra{from{opacity:0;transform:translateX(18px)}}
+@keyframes revela{from{opacity:0;filter:blur(5px)}}
+@keyframes vira{from{opacity:0;transform:perspective(600px) rotateX(-75deg)}}
+@keyframes avanca{from{width:var(--de)}}
+@keyframes luz-corre{from{background-position:130% 0,0 0}to{background-position:-130% 0,0 0}}
+@keyframes aviso-sobe{from{opacity:0;transform:translate(-50%,24px) scale(.95)}}
+
+/* a ilha desce ao abrir o app, a entrada e a sala de estudo */
+.principal{transform-origin:top center;animation:ilha-desce .5s var(--mola) both}
+.ent-centro{animation:pop .45s var(--mola) both}
+.sala:not([hidden]) .sala-topo{transform-origin:top center;animation:ilha-desce .45s var(--mola) both}
+.sala:not([hidden]) .sala-visor,.sala:not([hidden]) .sala-lado{animation:vista-entra .4s var(--suave) .08s both}
+
+/* trocar de tela: o conteúdo sobe e os cartões entram em fila */
+#vista.entrando .pagina > *,#vista.entrando .conteudo > .banner,#vista.entrando .conteudo > .lado,#vista.entrando .vista > *{animation:cartao-entra .42s var(--suave) both;animation-delay:calc(var(--dt,0ms) + var(--n,0) * 45ms)}
+#vista.entrando :is(.pagina,.vista) > :nth-child(1){--n:0}
+#vista.entrando :is(.pagina,.vista) > :nth-child(2){--n:1}
+#vista.entrando :is(.pagina,.vista) > :nth-child(3){--n:2}
+#vista.entrando :is(.pagina,.vista) > :nth-child(4){--n:3}
+#vista.entrando :is(.pagina,.vista) > :nth-child(5){--n:4}
+#vista.entrando :is(.pagina,.vista) > :nth-child(n+6){--n:5}
+#vista.entrando .conteudo > .lado{--n:2}
+#vista.entrando :is(.praticas,.mem-pecas) > *{animation:cartao-entra .42s var(--suave) both;animation-delay:calc(var(--dt,0ms) + 90ms + var(--n,0) * 55ms)}
+#vista.entrando :is(.praticas,.mem-pecas) > :nth-child(1){--n:0}
+#vista.entrando :is(.praticas,.mem-pecas) > :nth-child(2){--n:1}
+#vista.entrando :is(.praticas,.mem-pecas) > :nth-child(3){--n:2}
+#vista.entrando :is(.praticas,.mem-pecas) > :nth-child(n+4){--n:3}
+
+/* barras, anel do dia e livros da estante enchem e assentam ao entrar na tela */
+.barra i{transform-origin:left center}
+#vista.entrando .barra i{animation:encher .8s var(--suave) both;animation-delay:calc(var(--dt,0ms) + 220ms)}
+#vista.entrando .anel-dia .feito{animation:anel-enche .9s var(--suave) both;animation-delay:calc(var(--dt,0ms) + 220ms)}
+.iso .livro{animation:none}
+#vista.entrando .iso .livro{animation:assentar .5s var(--mola) both;animation-delay:calc(var(--dt,0ms) + var(--i) * 55ms + 260ms)}
+/* a chama só treme enquanto há estudo em curso */
+.iso .chama{animation:none}
+.estudando .iso .chama{animation:tremor 2.4s ease-in-out infinite}
+
+/* menu: sobe um pouco ao passar, afunda ao clicar; o selo aparece com um estalo */
+.nav button,#config-btn{transition:transform .32s var(--mola),background .18s,border-color .2s,color .18s}
+.nav button:hover,#config-btn:hover{transform:translateY(-2px) scale(1.04)}
+.nav button:active,#config-btn:active{transform:scale(.92);transition-duration:.1s}
+.nav .qtd{animation:pop .4s var(--mola)}
+
+/* cronômetro correndo: uma luz dá a volta na borda do cartão e do botão da prática */
+.pratica.rodando,.nav button.rodando{border-color:rgba(255,159,10,.28)}
+.pratica.rodando::before,.nav button.rodando::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--giro),transparent 0 52%,var(--ac) 78%,#fff 93%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:giro 1.7s linear infinite}
+.pratica.rodando::before{animation-duration:2.6s;animation-delay:var(--fase,0ms)}
+
+/* botões, capítulos e fichas reagem com a mesma mola */
+.btn,.icone-btn,.chip,.seg button,.cap,.cls-chip,.tinta{transition:transform .25s var(--mola),background .15s,border-color .15s,color .15s}
+.cap:hover,.cls-chip:hover{transform:translateY(-2px)}
+.btn:active,.chip:active,.seg button:active,.cap:active,.cls-chip:active,.tinta:active{transform:scale(.95);transition-duration:.1s}
+.cls-no rect,.cls-arte circle{transition:stroke-width .15s,fill .2s}
+.ck.agora .circ{animation:estalo .4s var(--mola) both;animation-delay:var(--dt,0ms)}
+
+/* memória: o passo troca deslizando, o texto se revela, a barra avança */
+.mem-corpo{display:grid;gap:14px;min-width:0}
+.mem-corpo.troca{animation:passo-entra .34s var(--suave) both;animation-delay:var(--dt,0ms)}
+.mem-corpo.revela .mem-texto{animation:revela .38s var(--suave) both;animation-delay:var(--dt,0ms)}
+.mem-corpo.revela .mem-acoes,.mem-corpo.revela .mem-dica{animation:vista-entra .3s var(--suave) both;animation-delay:var(--dt,0ms)}
+#vista .barra i.avanca{animation:avanca .45s var(--suave) both;animation-delay:var(--dt,0ms)}
+.mem-fim.abrindo{animation:pop .4s var(--mola) both;animation-delay:var(--dt,0ms)}
+
+/* flashcards: a resposta vira, a próxima carta desliza */
+.flash.prox{animation:passo-entra .32s var(--suave) both;animation-delay:var(--dt,0ms)}
+.flash.vira .pt,.flash.vira .dic-img,.flash.vira .acoes{transform-origin:top center;animation:vira .42s var(--mola) both;animation-delay:var(--dt,0ms)}
+
+/* janelas, menus e avisos nascem do lugar de onde saem */
+.veu,.folha{animation:none}
+.veu.abrindo{animation:fundo-entra .2s ease-out both;animation-delay:var(--dt,0ms)}
+.veu.abrindo .folha{animation:pop .34s var(--mola) both;animation-delay:var(--dt,0ms)}
+.config-pop:not([hidden]){transform-origin:bottom left;animation:pop .26s var(--mola)}
+.toast{animation:aviso-sobe .4s var(--mola)}
+.envios:not([hidden]){animation:vista-entra .3s var(--suave)}
+
+/* mapa: a questão aparece, as ligações crescem e as obras nascem uma depois da outra */
+.cls-no,.cls-arte,.cls-centro{transform-box:fill-box;transform-origin:center}
+.nascendo .cls-centro{animation:pop .45s var(--mola) both;animation-delay:var(--dt,0ms)}
+.nascendo .cls-liga{stroke-dasharray:1;animation:liga-desenha .7s var(--suave) both;animation-delay:calc(var(--dt,0ms) + 80ms)}
+.nascendo .cls-no{animation:no-entra .45s var(--mola) both;animation-delay:calc(var(--dt,0ms) + var(--i,0) * 14ms + 160ms)}
+.nascendo .cls-arte{animation:no-entra .5s var(--mola) both;animation-delay:calc(var(--dt,0ms) + var(--i,0) * 55ms + 80ms)}
+.nascendo .cls-raio,.nascendo .cls-haste,.nascendo .cls-eixo{animation:fundo-entra .6s ease-out both;animation-delay:var(--dt,0ms)}
+.ligando .cls-inf{stroke-dasharray:1;animation:liga-desenha .5s var(--suave) both;animation-delay:var(--df,0ms)}
+.cls-ficha.abrindo{animation:cartao-entra .4s var(--suave) both;animation-delay:var(--dt,0ms)}
+/* baixando textos: uma luz corre pela palavra */
+.cls-girando{background:linear-gradient(90deg,transparent 0 35%,#fff 50%,transparent 65% 100%) 130% 0/230% 100% no-repeat,linear-gradient(var(--ac),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent;animation:luz-corre 2.4s linear infinite;animation-delay:var(--fase,0ms)}
+
+@media (hover:none){.nav button:hover,#config-btn:hover,.cap:hover,.cls-chip:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <div class="entrada" id="entrada" hidden></div>
@@ -982,9 +1149,8 @@ select.campo option{background:#1c1c1e;color:#fff}
   </aside>
   <main class="principal">
     <div class="topo">
-      <p class="lit" id="lit"></p>
+      <div class="topo-esq"><h1 class="topo-tit" id="topo-tit"></h1><p class="lit"><span id="lit"></span><span class="data-hoje" id="data-hoje"></span></p></div>
       <div class="topo-dir">
-        <span class="data-hoje" id="data-hoje"></span>
         <button class="btn btn-ac" data-act="anotar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Anotar estudo</button>
       </div>
     </div>
@@ -1127,7 +1293,7 @@ function estante(opts){
     for(var k=0;k<6;k++){
       var dia=dias[ini+k], x=0.42+k*1.13, h=alturas[(k+ini)%6];
       if(dia){
-        out+='<g class="livro" style="--i:'+(ini+k)+';--lv:var(--lv-'+dia+')">'+box(x,0.22,z,0.84,1.08,h,{t:'lv-t',e:'lv-e',d:'lv-d'})+
+        out+='<g class="livro'+(ini+k===11&&dias.length===12&&opts.hoje?' hoje':'')+'" style="--i:'+(ini+k)+';--lv:var(--lv-'+dia+')">'+box(x,0.22,z,0.84,1.08,h,{t:'lv-t',e:'lv-e',d:'lv-d'})+
           poly([[x,1.3,z+h*0.72],[x+0.84,1.3,z+h*0.72],[x+0.84,1.3,z+h*0.8],[x,1.3,z+h*0.8]],'lv-b')+'</g>';
       } else out+=box(x,0.22,z,0.84,1.08,h,{t:'f-fant',e:'f-fant',d:'f-fant'});
     }
@@ -1374,33 +1540,53 @@ function render(){
   var d=new Date();
   document.getElementById('data-hoje').textContent=nomeDia(d.getDay())+', '+d.getDate()+' '+nomeMes(d.getMonth());
   renderNav();
+  document.getElementById('topo-tit').textContent=(VISTAS.filter(function(x){ return x[0]===S.view; })[0]||VISTAS[0])[1];
+  document.body.classList.toggle('estudando', !!(T||SALA||(MEM&&!MEM.fim)));
   var v=document.getElementById('vista');
   if(!S.semDb && !carregado()){ v.innerHTML='<div class="carregando">'+estante({dias:[],label:'Estante vazia'})+'<p>Abrindo o scriptorium…</p></div>'; return; }
   var fn={hoje:vHoje,banco:vBanco,arquivos:vArquivos,classica:vClassica,latim:vLatim,violino:vViolino,memoria:vMemoria}[S.view]||vHoje;
   v.innerHTML=(S.semDb?'<div class="faixa" style="max-width:1160px;margin:0 auto 18px"><span>Este painel guarda seus estudos no Claude. Abra o Scriptorium pelo link do artifact, dentro do Claude, para salvar.</span></div>':'')+fn();
+  entradaVista(v);
   if(S.view==='hoje') iniciarBanner();
   if(S.view==='classica'&&CLS.tab==='mapa'){ desenharMapaCls(); var cm=document.getElementById('cls-mapa'); if(cm) clsLarg=cm.clientWidth; }
   if(SALA) renderSalaLado();
   if(!S.modal) document.getElementById('camada').innerHTML='';
 }
+/* ---------- Movimento ----------
+   A tela é refeita a cada mudança. Para uma entrada não recomeçar a cada redesenho, quem ainda
+   está entrando volta com um atraso negativo (--dt) e continua de onde estava. */
+var RV={chave:null,t0:0};
+function dtAttr(t0){ return '--dt:-'+Math.max(0,Date.now()-t0)+'ms'; }
+function noAr(t0,ms){ return !!t0 && Date.now()-t0<ms; }
+function faseAttr(ms){ return '--fase:-'+(Date.now()%ms)+'ms'; }
+function entradaVista(v){
+  var chave=S.view+(S.view==='classica'?':'+CLS.tab:'');
+  if(chave!==RV.chave){ RV.chave=chave; RV.t0=Date.now(); CLS.mapaVisto=null; }
+  if(noAr(RV.t0,900)){ v.classList.add('entrando'); v.style.setProperty('--dt','-'+(Date.now()-RV.t0)+'ms'); }
+  else { v.classList.remove('entrando'); v.style.removeProperty('--dt'); }
+}
 function renderNav(){
-  var venc=vocabVencido().length, semana=daSemana().length;
-  document.getElementById('nav').innerHTML=VISTAS.map(function(v,i){
-    var q='';
-    var nb=filaAtiva().length, na=S.arqs.filter(function(a){ return !a.obra; }).length;
-    if(v[0]==='banco'&&nb) q='<span class="qtd">'+nb+'</span>';
-    if(v[0]==='arquivos'&&na) q='<span class="qtd">'+na+'</span>';
-    if(v[0]==='latim' && venc) q='<span class="qtd rubro">'+venc+'</span>';
-    return (v[0]==='latim'?'<p class="nav-rotulo">Práticas diárias</p>':'')+'<button data-act="ver" data-v="'+v[0]+'" aria-current="'+(S.view===v[0])+'" title="'+v[1]+'">'+I[v[2]]+'<span>'+v[1]+'</span>'+q+'</button>';
-  }).join('');
+  var nav=document.getElementById('nav'), chave=VISTAS.length+LANG;
+  if(nav.dataset.n!==chave){
+    nav.innerHTML=VISTAS.map(function(v){ return (v[0]==='latim'?'<p class="nav-rotulo">Práticas diárias</p>':'')+'<button data-act="ver" data-v="'+v[0]+'" title="'+v[1]+'">'+I[v[2]]+'<span>'+v[1]+'</span></button>'; }).join('');
+    nav.dataset.n=chave;
+  }
+  var q={banco:filaAtiva().length, arquivos:S.arqs.filter(function(a){ return !a.obra; }).length, latim:vocabVencido().length};
+  var rod={latim:!!(T&&T.p==='latim'), violino:!!(T&&T.p==='violino'), memoria:!!(MEM&&!MEM.fim)};
+  Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){
+    var k=b.dataset.v, n=q[k]||0, sel=b.querySelector('.qtd');
+    b.setAttribute('aria-current',String(S.view===k));
+    b.classList.toggle('rodando',!!rod[k]);
+    if(!n){ if(sel) sel.remove(); }
+    else if(!sel||sel.textContent!==String(n)){ if(sel) sel.remove(); sel=document.createElement('span'); sel.className='qtd'; sel.textContent=n; b.appendChild(sel); }
+  });
 }
 
 /* Banner */
 var bannerTimer=null, citIdx=Math.floor(Math.random()*CITACOES.length);
 function citHtml(c){ return LANG==='la' ? '<div data-sem-tr class="cit-la"><blockquote lang="la">'+esc(c[0])+'</blockquote><p class="autor" lang="la">'+esc(c[3])+'</p></div>' : '<div data-sem-tr class="cit-la"><blockquote>'+esc(c[1])+'</blockquote><p class="autor">'+esc(c[2])+'</p></div>'; }
 function htmlBanner(){
-  return '<section class="banner" aria-label="Sentença do dia"><div class="banner-texto"><div class="cit" id="cit">'+citHtml(CITACOES[citIdx%CITACOES.length])+'</div>'+
-    '<button class="btn btn-p" data-act="anotar">Anotar algo para estudar</button></div><div class="banner-arte" aria-hidden="true">'+estante({dias:ultimos12(),label:''})+'</div><div class="banner-prog"><i id="prog"></i></div></section>';
+  return '<section class="banner" aria-label="Sentença do dia"><div class="banner-texto"><div class="cit" id="cit">'+citHtml(CITACOES[citIdx%CITACOES.length])+'</div></div></section>';
 }
 function iniciarBanner(){
   clearInterval(bannerTimer);
@@ -1408,7 +1594,7 @@ function iniciarBanner(){
     var el=document.getElementById('cit'); if(!el){ clearInterval(bannerTimer); return; }
     var b=el.closest('.banner'); if(b && b.matches(':hover')) return;
     el.classList.add('some');
-    setTimeout(function(){ citIdx++; el.innerHTML=citHtml(CITACOES[citIdx%CITACOES.length]); el.classList.remove('some'); var p=document.getElementById('prog'); if(p){ p.style.animation='none'; void p.offsetWidth; p.style.animation=''; } },600);
+    setTimeout(function(){ citIdx++; el.innerHTML=citHtml(CITACOES[citIdx%CITACOES.length]); el.classList.remove('some'); },600);
   },15000);
 }
 
@@ -1479,22 +1665,22 @@ function montarSessaoMem(){
 function comecarMem(){
   var falta=PECAS_MEM.filter(function(p){ return !MEMT[p.id]; });
   if(falta.length){ falta.forEach(function(p){ textoMem(p.id,function(){ if(PECAS_MEM.every(function(x){ return MEMT[x.id]; })) comecarMem(); }); }); return; }
-  MEM={passos:montarSessaoMem(),i:0,mostrar:false,ini:Date.now(),feitos:0};
+  MEM={passos:montarSessaoMem(),i:0,mostrar:false,ini:Date.now(),feitos:0,anim:{t:'troca',t0:Date.now()}};
   if(S.view!=='memoria') ir('memoria'); else render();
 }
 function encerrarMem(fim){
   if(!MEM) return;
   var min=Math.round((Date.now()-MEM.ini)/6000)/10;
   if(MEM.feitos && min>=0.5){ var s={pratica:'memoria',data:hoje(),minutos:Math.max(1,Math.round(min)),notas:'',criado:new Date().toISOString(),passos:MEM.feitos}; var id=uid(); s.id=id; S.sess.push(s); gravar('sessoes/'+id,s); }
-  MEM=fim?{fim:true,min:Math.max(1,Math.round(min)),feitos:MEM.feitos}:null; render();
+  MEM=fim?{fim:true,t0:Date.now(),min:Math.max(1,Math.round(min)),feitos:MEM.feitos}:null; render();
 }
-function avancarMem(){ MEM.i++; MEM.mostrar=false; MEM.escolha=false; MEM.feitos++; if(MEM.i>=MEM.passos.length) encerrarMem(true); else render(); }
+function avancarMem(){ MEM.i++; MEM.mostrar=false; MEM.escolha=false; MEM.anim={t:'troca',t0:Date.now()}; MEM.feitos++; if(MEM.i>=MEM.passos.length) encerrarMem(true); else render(); }
 /* "Esqueci" ou "Ainda não decorei" não repete à força: pergunta se quer tentar de novo agora ou deixar para amanhã. */
 function avaliarMem(nota){
   var ps=MEM.passos[MEM.i], h=hoje();
   if(nota==='esqueci' && (ps.tipo==='rev'||ps.tipo==='branco')){
     if(ps.tipo==='rev') mudarPeca(ps.peca,function(p){ var it=p.itens[ps.id]||{c:0}; it.c=0; it.p=somaDias(h,1); it.v=h; p.itens[ps.id]=it; });
-    MEM.escolha=true; render(); return;
+    MEM.escolha=true; MEM.anim={t:'revela',t0:Date.now()}; render(); return;
   }
   if(ps.tipo==='rev') mudarPeca(ps.peca,function(p){ var it=p.itens[ps.id]||{c:0}; if(nota==='cor'){ it.c=Math.min(6,(it.c||0)+1); it.p=somaDias(h,INTERVALOS[it.c]); } else { it.p=somaDias(h,1); } it.v=h; p.itens[ps.id]=it; });
   else if(ps.tipo==='branco' && !ps.treino) mudarPeca(ps.peca,function(p){ var t=MEMT[ps.peca], i=t.idx[ps.id]; if(!p.itens[ps.id]){ p.itens[ps.id]={c:0,p:somaDias(h,1),a:h}; p.novos=p.novos&&p.novos.data===h?{data:h,n:(p.novos.n||0)+1}:{data:h,n:1}; } p.prox=Math.max(p.prox||0,i+1); });
@@ -1531,9 +1717,9 @@ function cardMemoria(){
   var pill=feito?'<span class="pill ok">Feito hoje</span>':'<span class="pill">'+(venc?venc+' para revisar':'Trecho novo')+'</span>';
   var linhas=memAtivas().map(function(pc){ var nv=proximosNovos(pc.id), r=nv.length?refFaixa(pc.id,nv):novosFeitos(pc.id)?'novo de hoje feito':adiadosHoje(pc.id)?'novo fica para amanhã':(MEMT[pc.id]?'tudo de cor':'…');
     return '<div><span>'+esc(pc.nome)+'</span><small data-sem-tr>'+esc(r)+'</small></div>'; }).join('');
-  return '<article class="pratica"><div class="pratica-topo"><h3>'+I.memoria+'Memória</h3>'+pill+'</div>'+
+  return clsPratica(MEM&&!MEM.fim)+'<div class="pratica-topo"><h3>'+I.memoria+'Memória</h3>'+pill+'</div>'+
     '<div class="plano-lista">'+linhas+'</div>'+
-    '<div class="acoes">'+(feito?'<button class="btn btn-claro" data-act="ver" data-v="memoria">Ver o que já sei</button>':'<button class="btn btn-escuro" data-act="mem-comecar">'+I.memoria+'Começar a sessão</button>')+'</div></article>';
+    '<div class="acoes">'+(feito?'<button class="btn btn-claro" data-act="ver" data-v="memoria">Ver o que já sei</button>':'<button class="btn '+btnPratica('memoria')+'" data-act="mem-comecar">'+I.memoria+'Começar a sessão</button>')+'</div></article>';
 }
 
 function vMemoria(){
@@ -1548,7 +1734,7 @@ function resumoMem(){
   var venc=memVencidos().length, feito=memFeitoHoje(), erro=PECAS_MEM.some(function(p){ return MEMT[p.id+':erro']; });
   var novos=memAtivas().map(function(pc){ var nv=proximosNovos(pc.id); return nv.length?refFaixa(pc.id,nv):''; }).filter(Boolean);
   var h='<section class="painel pad mem-hoje"><div><p class="mem-rot">Hoje</p><p class="mem-hoje-t">'+(feito?'Sessão de hoje feita. <em>Deo gratias.</em>':(venc?venc+(venc===1?' trecho para revisar':' trechos para revisar'):'Nada para revisar')+(novos.length?' · novo: <span data-sem-tr>'+esc(novos.join(' · '))+'</span>':''))+'</p></div>'+
-    (erro?'<p class="nota">Não consegui abrir os textos. Confira a internet e recarregue.</p>':feito?'':'<button class="btn btn-ac" data-act="mem-comecar">'+I.memoria+'Começar a sessão</button>')+'</section>';
+    (erro?'<p class="nota">Não consegui abrir os textos. Confira a internet e recarregue.</p>':feito?'':'<button class="btn btn-escuro" data-act="mem-comecar">'+I.memoria+'Começar a sessão</button>')+'</section>';
   h+='<div class="mem-pecas">'+PECAS_MEM.map(cartaoPeca).join('')+'</div>';
   return h;
 }
@@ -1568,9 +1754,10 @@ function passoMem(){
   var ps=MEM.passos[MEM.i];
   if(!ps) return resumoMem();
   var pc=pecaMem(ps.peca), tot=MEM.passos.length, lang=' lang="'+pc.lang+'"';
+  var an=MEM.anim&&noAr(MEM.anim.t0,480)?MEM.anim:null, troca=an&&an.t==='troca', revela=an&&an.t==='revela';
   var etapa={rev:'Revisar',ler:'Aprender · ler',letras:'Aprender · só as iniciais',branco:'Aprender · de cor',encadear:'Encadear'}[ps.tipo];
   var topo='<div class="mem-sessao-topo"><div><p class="mem-rot">'+etapa+' · '+esc(pc.nome)+'</p><p class="nota">Passo '+(MEM.i+1)+' de '+tot+'</p></div><button class="btn btn-claro btn-p" data-act="mem-parar">Parar por hoje</button></div>'+
-    '<div class="barra"><i style="width:'+((MEM.i)/tot*100).toFixed(1)+'%"></i></div>';
+    '<div class="barra"><i'+(troca?' class="avanca"':'')+' style="width:'+((MEM.i)/tot*100).toFixed(1)+'%;--de:'+(Math.max(0,MEM.i-1)/tot*100).toFixed(1)+'%'+(troca?';'+dtAttr(an.t0):'')+'"></i></div>';
   var corpo='', acoes='';
   var notas='<button class="btn btn-escuro" data-act="mem-nota" data-n="cor">De cor</button><button class="btn btn-claro" data-act="mem-nota" data-n="ajuda">Com ajuda</button><button class="btn btn-claro" data-act="mem-nota" data-n="esqueci">'+(ps.tipo==='rev'?'Esqueci':'Ainda não decorei')+'</button>';
   if(ps.tipo==='encadear'){
@@ -1589,11 +1776,11 @@ function passoMem(){
     else if(ps.tipo==='letras') acoes=MEM.mostrar?'<button class="btn btn-escuro" data-act="mem-seguir">Seguir</button>':'<button class="btn btn-escuro" data-act="mem-seguir">Recitei com as iniciais</button><button class="btn btn-claro" data-act="mem-mostrar">Ver o texto</button>';
     else acoes=MEM.escolha?'<button class="btn btn-escuro" data-act="mem-denovo">Tentar de novo</button><button class="btn btn-claro" data-act="mem-amanha">Passar para amanhã</button>':MEM.mostrar?notas:'<button class="btn btn-escuro" data-act="mem-mostrar">Conferir o texto</button>';
   }
-  return '<section class="painel pad mem-sessao">'+topo+corpo+'<div class="acoes mem-acoes">'+acoes+'</div></section>';
+  return '<section class="painel pad mem-sessao">'+topo+'<div class="mem-corpo'+(troca?' troca':revela?' revela':'')+'"'+(an?' style="'+dtAttr(an.t0)+'"':'')+'>'+corpo+'<div class="acoes mem-acoes">'+acoes+'</div></div></section>';
 }
 function fimMem(){
   var n=memAtivas().reduce(function(a,p){ return a+novosFeitos(p.id); },0);
-  return '<section class="painel pad mem-sessao mem-fim"><p class="mem-rot">Sessão de hoje</p><p class="mem-hoje-t">Feita em '+MEM.min+' min'+(n?', com '+n+(n===1?' trecho novo':' trechos novos'):'')+'. <em>Deo gratias.</em></p>'+
+  return '<section class="painel pad mem-sessao mem-fim'+(noAr(MEM.t0,480)?' abrindo" style="'+dtAttr(MEM.t0):'')+'"><p class="mem-rot">Sessão de hoje</p><p class="mem-hoje-t">Feita em '+MEM.min+' min'+(n?', com '+n+(n===1?' trecho novo':' trechos novos'):'')+'. <em>Deo gratias.</em></p>'+
     '<div class="acoes"><button class="btn btn-escuro" data-act="mem-fechar">Ver o que já sei</button>'+(PECAS_MEM.some(function(p){ return MEMT[p.id]&&estPeca(p.id).prox<MEMT[p.id].unidades.length; })?'<button class="btn btn-claro" data-act="mem-mais">Aprender mais um trecho</button>':'')+'</div></section>';
 }
 
@@ -1611,8 +1798,8 @@ function vHoje(){
     '<div class="num'+(venc?' rubro':'')+'"><small>Vocabulário</small><b>'+venc+'</b><span>'+(venc===1?'palavra para revisar':'palavras para revisar')+'</span></div>'+
     '<div class="num"><small>Banco de estudos</small><b>'+filaAtiva().length+'</b><span>'+(filaAtiva().length===1?'item na fila':'itens na fila')+'</span></div>'+
   '</div><div class="est-card"><div class="est-topo"><p class="est-tit"><em>Estante</em></p><span class="est-n">'+n12+'/12 dias</span></div>'+
-    '<div class="est-arte">'+estante({dias:d12,label:'Estante com '+n12+' livros nos últimos 12 dias'})+'</div>'+
-    '<div class="legenda"><span><i class="ponto" style="--t:var(--lv-latim)"></i>Latim</span><span><i class="ponto" style="--t:var(--lv-violino)"></i>Violino</span><span><i class="ponto" style="--t:var(--lv-ambos)"></i>Os dois</span><span><i class="ponto" style="--t:var(--lv-estudo)"></i>Outro estudo</span></div>'+
+    '<div class="est-arte">'+estante({dias:d12,hoje:true,label:'Estante com '+n12+' livros nos últimos 12 dias'})+'</div>'+
+    '<div class="legenda"><span><i class="ponto" style="--t:var(--lv-latim)"></i>Latim</span><span><i class="ponto" style="--t:var(--lv-violino)"></i>Violino</span><span><i class="ponto" style="--t:var(--lv-ambos)"></i>Os dois</span><span><i class="ponto" style="--t:var(--lv-estudo)"></i>Outro estudo</span><span><i class="ponto" style="--t:var(--ac)"></i>Hoje</span></div>'+
     '<p class="est-txt">Cada livro é um dia dos últimos 12 em que você estudou. Hoje é o último livro da prateleira de baixo.</p></div></aside>';
 
   var semana=daSemana();
@@ -1620,11 +1807,17 @@ function vHoje(){
     '<div class="painel"><p class="vazio">Nada escolhido para esta semana. No <button class="link" data-act="ver" data-v="banco">Banco de estudos</button>, marque com a estrela 1 ou 2 itens da fila.</p></div>';
   return '<div class="conteudo">'+htmlBanner()+lado+'<div class="vista">'+
     (revisaoPendente()?faixaRevisao():'')+
-    '<section class="secao"><div class="secao-topo"><p class="rot">Práticas de hoje</p><p class="nota">'+fmtMin(meta('latim'))+' min de latim · '+fmtMin(meta('violino'))+' min de violino</p></div><div class="praticas">'+cardLatim()+cardViolino()+(SERVIDOR?cardMemoria():'')+'</div></section>'+
+    '<section class="secao"><div class="secao-topo"><p class="rot">Práticas de hoje</p><p class="nota">'+feitas+' de '+np+' feitas</p></div><div class="praticas">'+cardLatim()+cardViolino()+(SERVIDOR?cardMemoria():'')+'</div></section>'+
     '<section class="secao"><div class="secao-topo"><p class="rot">Anotar para estudar depois</p></div>'+captura('h')+'</section>'+
     '<section class="secao"><div class="secao-topo"><p class="rot">Para esta semana</p><button class="link" data-act="ver" data-v="banco">Ver o banco todo</button></div>'+listaSemana+'</section>'+
   '</div></div>';
 }
+/* Só a próxima prática por fazer tem o botão branco; as outras ficam discretas. */
+function proximaPratica(){ if(minutosHoje('latim')<meta('latim')) return 'latim'; if(minutosHoje('violino')<meta('violino')) return 'violino'; if(SERVIDOR&&!memFeitoHoje()) return 'memoria'; return null; }
+function btnPratica(p){ return proximaPratica()===p?'btn-escuro':'btn-claro'; }
+function clsPratica(rodando){ return '<article class="pratica'+(rodando?' rodando" style="'+faseAttr(2600):'')+'">'; }
+var CK=null;
+function ckAgora(n,p){ return CK&&CK.k===n+':'+p&&noAr(CK.t0,450)?' agora" style="'+dtAttr(CK.t0):''; }
 function pillHoje(p){ var m=minutosHoje(p), mt=fmtMin(meta(p)); return m>=meta(p) ? '<span class="pill ok">Feito hoje · '+fmtMin(m)+' min</span>' : m>0 ? '<span class="pill aviso">'+fmtMin(m)+' de '+mt+' min</span>' : '<span class="pill">Meta: '+mt+' min</span>'; }
 function blocoCron(p){
   if(T && T.p===p){
@@ -1633,13 +1826,13 @@ function blocoCron(p){
       (T.etapas&&T.i<T.etapas.length-1?'<button class="btn btn-claro btn-p" data-act="cron-prox">Próximo exercício</button>':'')+
       '<button class="btn btn-claro btn-p" data-act="cron-parar">Encerrar</button></div></div>';
   }
-  if(p==='latim' && SERVIDOR) return '<div class="acoes"><button class="btn btn-escuro" data-act="sala-latim">'+I.ler+'Estudar agora</button><button class="btn btn-claro" data-act="sala-eneida">Eneida</button><button class="btn btn-claro" data-act="sessao" data-p="latim">Registrar</button></div>';
+  if(p==='latim' && SERVIDOR) return '<div class="acoes"><button class="btn '+btnPratica('latim')+'" data-act="sala-latim">'+I.ler+'Estudar agora</button><button class="btn btn-claro" data-act="sala-eneida">Eneida</button><button class="btn btn-claro" data-act="sessao" data-p="latim">Registrar</button></div>';
   var tempoIni=p==='violino'&&totalPlano()?totalPlano():meta(p);
-  return '<div class="acoes"><button class="btn btn-escuro" data-act="cron" data-p="'+p+'">'+I.play+'Começar '+fmtMin(tempoIni)+' min</button><button class="btn btn-claro" data-act="sessao" data-p="'+p+'">Registrar</button>'+(p==='violino'?'<button class="btn btn-claro" data-act="plano">Ajustar tempos</button>':'')+'</div>';
+  return '<div class="acoes"><button class="btn '+btnPratica(p)+'" data-act="cron" data-p="'+p+'">'+I.play+'Começar '+fmtMin(tempoIni)+' min</button><button class="btn btn-claro" data-act="sessao" data-p="'+p+'">Registrar</button>'+(p==='violino'?'<button class="btn btn-claro" data-act="plano">Ajustar tempos</button>':'')+'</div>';
 }
 function cardLatim(){
   var n=lat().atual, prox=proximaParte(n), venc=vocabVencido().length;
-  return '<article class="pratica"><div class="pratica-topo"><h3>'+I.latim+'Latim</h3>'+pillHoje('latim')+'</div>'+
+  return clsPratica(T&&T.p==='latim')+'<div class="pratica-topo"><h3>'+I.latim+'Latim</h3>'+pillHoje('latim')+'</div>'+
     '<div class="cap-grande"><b>'+romano(n)+'</b><span lang="la">'+esc(CAPS[n-1]||'')+'</span></div>'+
     '<p class="sub">'+(prox?'Próximo: <b>'+prox[1]+'</b>':'Capítulo completo. <button class="link" data-act="avancar-cap">Avançar para o '+romano(n+1)+'</button>')+'</p>'+
     '<div class="barra rubro"><i style="width:'+(progressoCap(n)*100).toFixed(0)+'%"></i></div>'+
@@ -1654,7 +1847,7 @@ function cardViolino(){
   } else if(pl.length){
     corpo='<p class="sub">'+(planoEscolhido()?'Treino de hoje':'Treino de hoje: os dois exercícios treinados há mais tempo.')+'</p><div class="plano-lista">'+pl.map(function(x){ return '<div><span>'+esc(x.ex.nome)+'</span><small>'+fmtMin(x.min)+' min</small></div>'; }).join('')+'</div>';
   } else corpo=exAtivos().length?'<p class="sub">Nenhum exercício tem tempo marcado. Use <b>Ajustar tempos</b>.</p>':'<p class="sub">Nenhum exercício cadastrado. <button class="link" data-act="ver" data-v="violino">Adicionar exercícios</button></p>';
-  return '<article class="pratica"><div class="pratica-topo"><h3>'+I.violino+'Violino</h3>'+pillHoje('violino')+'</div>'+corpo+blocoCron('violino')+'</article>';
+  return clsPratica(T&&T.p==='violino')+'<div class="pratica-topo"><h3>'+I.violino+'Violino</h3>'+pillHoje('violino')+'</div>'+corpo+blocoCron('violino')+'</article>';
 }
 function ferramentas(){
   return '<div class="ferr"><div class="ferr-linha"><span>Metrônomo</span>'+
@@ -1665,10 +1858,10 @@ function ferramentas(){
 function faixaRevisao(){
   var n=diasSemRevisao();
   return '<div class="faixa"><span><b>Revisão semanal da fila.</b> '+(n===null?'Você ainda não revisou a fila.':'Faz '+n+' dias desde a última.')+' Apague o que perdeu o sentido e escolha 1 ou 2 itens para a semana.</span><span class="acoes">'+
-    (S.view!=='banco'?'<button class="btn btn-claro btn-p" data-act="ver" data-v="banco">Abrir a fila</button>':'')+'<button class="btn btn-escuro btn-p" data-act="revisao-feita">Revisão feita</button></span></div>';
+    (S.view!=='banco'?'<button class="btn btn-claro btn-p" data-act="ver" data-v="banco">Abrir a fila</button>':'')+'<button class="btn btn-claro btn-p" data-act="revisao-feita">Revisão feita</button></span></div>';
 }
 function captura(k){
-  return '<form class="captura" data-form="captura"><div class="captura-linha"><input class="campo" name="texto" id="cap-'+k+'" autocomplete="off" placeholder="Cole um link ou escreva o que quer estudar" aria-label="O que estudar"><button class="btn btn-escuro" type="submit">Anotar</button></div>'+
+  return '<form class="captura" data-form="captura"><div class="captura-linha"><input class="campo" name="texto" id="cap-'+k+'" autocomplete="off" placeholder="Cole um link ou escreva o que quer estudar" aria-label="O que estudar"><button class="btn btn-claro" type="submit">Anotar</button></div>'+
     '<div class="chips" role="group" aria-label="Tipo de estudo">'+listaAreas().map(function(a){ return '<button type="button" class="chip" data-act="area" data-a="'+esc(a.id)+'" aria-pressed="'+(areaSel()===a.id)+'"><span class="ponto" style="--t:'+esc(a.cor)+'"></span>'+esc(a.nome)+'</button>'; }).join('')+'<button type="button" class="chip novo" data-act="areas">+ Novo tipo</button></div></form>';
 }
 
@@ -1711,7 +1904,7 @@ function vLatim(){
   var vencLa=vocabVencido().filter(function(v){ return v.idioma!=='pt'; }).length, vencPt=vocabVencido().length-vencLa;
   var L=lat(), n=S.capVer||L.atual, f=feitosCap(n), venc=vocabVencido().length, completo=!proximaParte(n);
   var caps=CAPS.map(function(t,i){ var c=i+1, cls=c===L.atual?'atual':progressoCap(c)===1||c<L.atual?'feito':''; return '<button class="cap '+cls+(c===n?' ver':'')+'" data-act="cap-ver" data-n="'+c+'" title="'+esc(t)+'"><b>'+romano(c)+'</b><small>'+Math.round(progressoCap(c)*7)+'/7</small></button>'; }).join('');
-  var check=PARTES.map(function(p){ return '<button class="ck'+(f[p[0]]?' on':'')+'" data-act="parte" data-n="'+n+'" data-p="'+p[0]+'"><span class="circ">'+I.check+'</span><span>'+p[1]+'</span></button>'; }).join('');
+  var check=PARTES.map(function(p){ return '<button class="ck'+(f[p[0]]?' on':'')+ckAgora(n,p[0])+'" data-act="parte" data-n="'+n+'" data-p="'+p[0]+'"><span class="circ">'+I.check+'</span><span>'+p[1]+'</span></button>'; }).join('');
   var porCap={}; S.vocab.forEach(function(v){ var g=v.idioma==='pt'?-1:v.cap; (porCap[g]=porCap[g]||[]).push(v); });
   var q=S.buscaVoc.trim().toLowerCase();
   var vocHtml=Object.keys(porCap).map(Number).sort(function(a,b){ return a===-1?-1:b===-1?1:b-a; }).map(function(c){
@@ -1724,7 +1917,7 @@ function vLatim(){
   }).join('');
   var hist=sessDe('latim').slice().sort(ordemSess).slice(0,12);
   return '<div class="pagina"><div><p class="rot">Latim</p><h2 class="h2" lang="la">Familia Romana</h2><p class="intro">Lingua Latina per se illustrata, de Hans Ørberg. Cada capítulo tem três lectiones, a Grammatica Latina e os Pensa A, B e C.</p>'+(SERVIDOR?'<div class="acoes" style="margin-top:12px"><button class="btn btn-escuro" data-act="sala-latim" data-n="'+n+'">'+I.ler+'Estudar o capítulo '+romano(n)+'</button></div>':'')+'</div>'+
-    (SERVIDOR?'<section class="secao"><p class="rot">Eneida</p><div class="painel pad ene-cartao"><div><b lang="la" data-sem-tr>Aeneis</b><p class="nota">Leia, ouça, traduza e pinte os versos de Virgílio.</p><p class="nota" data-sem-tr>'+(L.eneida?'Liber '+romano(L.eneida.livro)+' · versus '+esc(L.eneida.verso):'Liber I · versus 1')+'</p></div><button class="btn btn-escuro" data-act="sala-eneida">'+I.ler+'Ler a Eneida</button></div></section>':'')+
+    (SERVIDOR?'<section class="secao"><p class="rot">Eneida</p><div class="painel pad ene-cartao"><div><b lang="la" data-sem-tr>Aeneis</b><p class="nota">Leia, ouça, traduza e pinte os versos de Virgílio.</p><p class="nota" data-sem-tr>'+(L.eneida?'Liber '+romano(L.eneida.livro)+' · versus '+esc(L.eneida.verso):'Liber I · versus 1')+'</p></div><button class="btn btn-claro" data-act="sala-eneida">'+I.ler+'Ler a Eneida</button></div></section>':'')+
     (SERVIDOR?blocoDic():'')+'<section class="secao"><div class="secao-topo"><p class="rot">Os 35 capítulos</p><p class="nota">Você está no <b>'+romano(L.atual)+'</b>. Toque num capítulo para ver as partes.</p></div><div class="caps">'+caps+'</div></section>'+
     '<div class="duas"><article class="cartao"><h4>Capitulum '+romano(n)+' · <em lang="la">'+esc(CAPS[n-1])+'</em>'+(n===L.atual?'<span class="pill rubro">Atual</span>':'')+'</h4><div class="check">'+check+'</div>'+
       '<div class="acoes">'+(n===L.atual && n<35?'<button class="btn '+(completo?'btn-escuro':'btn-claro')+' btn-p" data-act="avancar-cap">Concluir e ir para o '+romano(n+1)+'</button>':'')+
@@ -1732,7 +1925,7 @@ function vLatim(){
       '<button class="btn btn-claro btn-p" data-act="sessao" data-p="latim">Registrar estudo</button></div></article>'+
     '<article class="cartao"><h4>Vocabulário</h4><div class="grande">'+venc+'<small>'+(venc===1?'palavra para revisar hoje':'palavras para revisar hoje')+'</small></div>'+
       '<p class="nota">Revisão espaçada: cada acerto afasta a palavra (1, 2, 4, 7, 15, 30, 60 dias). Um erro a traz de volta amanhã. '+S.vocab.length+' palavras no total.</p>'+
-      '<div class="acoes"><button class="btn btn-escuro btn-p" data-act="revisar"'+(venc?'':' disabled')+'>Revisar agora</button>'+(vencLa&&vencPt?'<button class="btn btn-claro btn-p" data-act="revisar" data-f="la">Só latim · '+vencLa+'</button><button class="btn btn-claro btn-p" data-act="revisar" data-f="pt">Só português · '+vencPt+'</button>':'')+'</div>'+
+      '<div class="acoes"><button class="btn btn-claro btn-p" data-act="revisar"'+(venc?'':' disabled')+'>Revisar agora</button>'+(vencLa&&vencPt?'<button class="btn btn-claro btn-p" data-act="revisar" data-f="la">Só latim · '+vencLa+'</button><button class="btn btn-claro btn-p" data-act="revisar" data-f="pt">Só português · '+vencPt+'</button>':'')+'</div>'+
       (S.vocIdioma==='pt'
         ? '<form class="forma" data-form="vocab" style="padding:12px 14px"><div class="seg" role="group" aria-label="Idioma da palavra"><button type="button" data-act="voc-idioma" data-i="la" aria-pressed="false">Latim</button><button type="button" data-act="voc-idioma" data-i="pt" aria-pressed="true">Português</button></div><input type="hidden" name="idioma" value="pt"><div class="campos"><label class="largo">Palavra<input class="campo" name="latim" id="voc-palavra" data-voc-busca placeholder="ampulheta" autocomplete="off" required></label><label class="largo">Significado<textarea class="campo" name="pt" id="voc-sig" rows="3" placeholder="Digite a palavra acima e o significado aparece aqui sozinho" required></textarea></label></div><div class="voc-prev" id="voc-prev" aria-live="polite"></div><div class="acoes"><button class="btn btn-claro btn-p" type="submit">Adicionar palavra</button></div></form>'
         : '<form class="forma" data-form="vocab" style="padding:12px 14px"><div class="seg" role="group" aria-label="Idioma da palavra"><button type="button" data-act="voc-idioma" data-i="la" aria-pressed="true">Latim</button><button type="button" data-act="voc-idioma" data-i="pt" aria-pressed="false">Português</button></div><input type="hidden" name="idioma" value="la"><div class="campos"><label>Latim<input class="campo" name="latim" id="voc-lat" lang="la" placeholder="via, -ae f." autocomplete="off" required></label><label>Português<input class="campo" name="pt" id="voc-pt" placeholder="estrada, caminho" autocomplete="off" required></label><label>Capítulo<input class="campo num" name="cap" id="voc-cap" inputmode="numeric" value="'+L.atual+'"></label></div><div class="acoes"><button class="btn btn-claro btn-p" type="submit">Adicionar palavra</button></div></form>')+'</article></div>'+
@@ -1788,9 +1981,10 @@ function botaoApagar(col,id){
 
 /* ---------- Modais ---------- */
 function abrirSessao(p,min,ctx){ S.modal={tipo:'sessao',p:p,min:min||meta(p),ctx:ctx||null}; renderModal(); }
+var RM={m:null,t0:0};
 function renderModal(){
   var c=document.getElementById('camada'), m=S.modal;
-  if(!m){ c.innerHTML=''; return; }
+  if(!m){ c.innerHTML=''; RM.m=null; return; }
   var a=document.activeElement; if(a && c.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
   var html='';
   if(m.tipo==='sessao') html=modalSessao(m);
@@ -1801,7 +1995,8 @@ function renderModal(){
   else if(m.tipo==='plano') html=modalPlano(m);
   else if(m.tipo==='cls-cit'){ var cc=S.cls[m.id]; if(!cc){ S.modal=null; html=''; } else { var cd=JSON.parse(JSON.stringify(cc)); cd.id=m.id; html=topoModal('Editar <em>citação</em>')+formCitacao(cd); } }
   else if(m.tipo==='arq') html=modalArq(m);
-  c.innerHTML='<div class="veu" data-act="fechar-fora"><div class="folha" role="dialog" aria-modal="true">'+html+'</div></div>';
+  if(m!==RM.m){ RM.m=m; RM.t0=Date.now(); }
+  c.innerHTML='<div class="veu'+(noAr(RM.t0,420)?' abrindo" style="'+dtAttr(RM.t0):'')+'" data-act="fechar-fora"><div class="folha" role="dialog" aria-modal="true">'+html+'</div></div>';
   var f=c.querySelector('[autofocus]'); if(f) f.focus();
 }
 function topoModal(t){ return '<div class="folha-topo"><h3>'+t+'</h3><button class="icone-btn" data-act="fechar" aria-label="Fechar">'+I.x+'</button></div>'; }
@@ -1855,7 +2050,7 @@ function modalRev(){
   var v=S.vocab.filter(function(x){ return x.id===r.fila[r.i]; })[0];
   if(!v){ r.i++; return modalRev(); }
   return topoModal('Vocabulário · <em>'+(r.i+1)+' de '+r.fila.length+'</em>')+
-    '<div class="flash"><small>'+(v.idioma==='pt'?'Português':v.cap===0?'Aeneis':'Capitulum '+romano(v.cap||1))+'</small><p class="lat"'+(v.idioma==='pt'?' lang="pt-BR"':' lang="la"')+' data-sem-tr>'+esc(v.latim)+'</p>'+
+    '<div class="flash'+(r.anim&&noAr(r.anim.t0,450)?' '+r.anim.t+'" style="'+dtAttr(r.anim.t0):'')+'"><small>'+(v.idioma==='pt'?'Português':v.cap===0?'Aeneis':'Capitulum '+romano(v.cap||1))+'</small><p class="lat"'+(v.idioma==='pt'?' lang="pt-BR"':' lang="la"')+' data-sem-tr>'+esc(v.latim)+'</p>'+
     (r.mostrar?imagemHtml(v.imagem,v.latim)+'<p class="pt" data-sem-tr>'+esc(v.pt)+'</p><div class="acoes"><button class="btn btn-claro" data-act="rev-resp" data-ok="0">Errei</button><button class="btn btn-escuro" data-act="rev-resp" data-ok="1">Acertei</button></div>':
       '<p class="pt oculto">Pense no significado…</p><button class="btn btn-escuro" data-act="rev-mostrar" autofocus>Mostrar resposta</button>')+'</div>';
 }
@@ -2207,7 +2402,7 @@ function ladoLatim(){
   var irs=map?'<div class="ir-chips">'+'<button class="chip" data-act="ir-pag" data-p="'+ch[0]+'">Início</button><button class="chip" data-act="ir-pag" data-p="'+ch[1]+'">Grammatica</button><button class="chip" data-act="ir-pag" data-p="'+ch[2]+'">Pensa</button>'+LIVRO.extras.map(function(x){ return '<button class="chip" data-act="ir-pag" data-p="'+x[1]+'">'+x[0]+'</button>'; }).join('')+'</div>':(lat().livro?'<p class="nota">Use o sumário do leitor para navegar.</p>':'');
   var nav='<div class="acoes">'+(n>1?'<button class="btn btn-claro btn-p" data-act="sala-cap" data-n="'+(n-1)+'">← '+romano(n-1)+'</button>':'')+(n<35?'<button class="btn btn-claro btn-p" data-act="sala-cap" data-n="'+(n+1)+'">'+romano(n+1)+' →</button>':'')+(n===lat().atual&&n<35&&!proximaParte(n)?'<button class="btn btn-escuro btn-p" data-act="avancar-cap">Concluir e ir para o '+romano(n+1)+'</button>':'')+'</div>';
   return '<section class="sala-bloco"><h4>Capitulum '+romano(n)+' · <em lang="la" style="font-family:var(--f-serif);font-weight:400;font-size:1.1em">'+esc(CAPS[n-1])+'</em></h4>'+irs+
-      '<div class="check">'+PARTES.map(function(p){ return '<button class="ck'+(f[p[0]]?' on':'')+'" data-act="parte" data-n="'+n+'" data-p="'+p[0]+'"><span class="circ">'+I.check+'</span><span>'+p[1]+'</span></button>'; }).join('')+'</div>'+nav+'</section>'+
+      '<div class="check">'+PARTES.map(function(p){ return '<button class="ck'+(f[p[0]]?' on':'')+ckAgora(n,p[0])+'" data-act="parte" data-n="'+n+'" data-p="'+p[0]+'"><span class="circ">'+I.check+'</span><span>'+p[1]+'</span></button>'; }).join('')+'</div>'+nav+'</section>'+
     blocoDic()+'<section class="sala-bloco"><h4>Nova palavra</h4><p class="nota">Selecione uma palavra no livro e ela aparece aqui.</p><form data-form="vocab" style="display:grid;gap:8px"><input class="campo" name="latim" id="sala-voc-lat" lang="la" placeholder="via, -ae f." autocomplete="off" required aria-label="Latim"><input class="campo" name="pt" id="sala-voc-pt" placeholder="estrada, caminho" autocomplete="off" required aria-label="Português"><input type="hidden" name="cap" value="'+n+'"><div class="acoes"><button class="btn btn-claro btn-p" type="submit">Adicionar</button>'+(venc?'<button class="btn btn-claro btn-p" type="button" data-act="revisar">Revisar '+venc+'</button>':'')+'</div></form></section>'+
     blocoNotas('latim',String(n),(lat().notas||{})[n],'Caderno do capítulo','Respostas dos Pensa, dúvidas, frases para reler.')+
     (lat().livro?'':'<section class="sala-bloco"><p class="nota">O livro ainda não foi enviado.</p></section>');
@@ -2766,7 +2961,7 @@ function resumoBibCls(){
   var todos=baixaveisCls(), tem=todos.filter(function(x){ return arqFonte(x.obra,x.k); }).length, e=BIB.estado, err=e?e.erros.length:0;
   if(!SERVIDOR) return '';
   var h='<p class="nota cls-bib"><b>Biblioteca:</b> '+tem+' de '+todos.length+' textos guardados no Scriptorium';
-  if(e&&e.fila>0) h+=' · <span class="cls-girando">baixando '+e.fila+'…</span>';
+  if(e&&e.fila>0) h+=' · <span class="cls-girando" style="'+faseAttr(2400)+'">baixando '+e.fila+'…</span>';
   else if(err) h+=' · '+err+' não '+(err>1?'baixaram':'baixou')+' <button class="link" data-act="cls-bib" data-forcar="1">Tentar de novo</button>';
   else if(tem<todos.length) h+=' · <button class="link" data-act="cls-bib">Baixar os que faltam</button>';
   return h+'</p>';
@@ -2774,7 +2969,7 @@ function resumoBibCls(){
 function linhaFonteCls(o,f){
   var a=SERVIDOR&&!f.ext&&arqFonte(o.id,f.k), err=SERVIDOR&&!f.ext&&!a&&erroFonteCls(o.id,f.k), acao;
   if(a) acao='<button class="btn btn-escuro btn-p" data-act="cls-ler" data-id="'+o.id+'" data-k="'+esc(f.k)+'">'+I.ler+'Ler</button>';
-  else if(SERVIDOR&&!f.ext&&!err&&baixandoCls(o.id,f.k)) acao='<span class="nota cls-girando">Baixando…</span>';
+  else if(SERVIDOR&&!f.ext&&!err&&baixandoCls(o.id,f.k)) acao='<span class="nota cls-girando" style="'+faseAttr(2400)+'">Baixando…</span>';
   else acao=(err?'<button class="link" data-act="cls-bib" data-id="'+o.id+'" data-forcar="1" title="'+esc(err.msg)+'">Tentar de novo</button>':'')+'<a class="btn btn-claro btn-p" href="'+esc(f.u)+'" target="_blank" rel="noopener">Abrir no site</a>';
   var meta=[LINGUA_CLS[f.l]||''].concat(f.ext?['só no site']:[]).concat(err?['não baixou: '+err.msg]:[]).filter(Boolean).join(' · ');
   return '<div class="cls-conc cls-texto"><div><b data-sem-tr>'+esc(f.t)+'</b><span>'+esc(meta)+'</span>'+(f.ler?'<small data-sem-tr>'+esc(f.ler)+'</small>':'')+'</div><div class="cls-texto-acao">'+acao+'</div></div>';
@@ -2819,32 +3014,44 @@ function legendaCls(){
 function abaMapaCls(){
   var fm=[['perguntas','A questão'],['tempo','Linha do tempo'],['artes','As sete artes']];
   return '<section class="secao"><div class="secao-topo"><div class="seg" role="group" aria-label="Formato do mapa">'+fm.map(function(f){ return '<button data-act="cls-mapa" data-m="'+f[0]+'" aria-pressed="'+(CLS.mapa===f[0])+'">'+f[1]+'</button>'; }).join('')+'</div>'+legendaCls()+'</div>'+
-    '<div class="painel cls-mapa" id="cls-mapa" data-sem-tr></div>'+(CLS.mapa==='artes'?'<div id="cls-arte-lista">'+listaArteCls()+'</div>':'')+'</section>'+(CLS.sel?fichaObraCls(CLS.sel):'<p class="nota cls-dica">Toque numa obra do mapa para abrir a ficha.</p>');
+    '<div class="painel cls-mapa" id="cls-mapa" data-sem-tr></div>'+(CLS.mapa==='artes'?'<div id="cls-arte-lista">'+listaArteCls()+'</div>':'')+'</section>'+(CLS.sel?fichaObraCls(CLS.sel):'<p class="nota cls-dica">Toque numa obra do mapa para abrir a ficha'+(CLS.mapa==='tempo'?' e ver quem a influenciou':'')+'.</p>');
 }
 /* ----- desenho dos mapas (SVG, medido pela largura do quadro) ----- */
+var clsNoI=0;
 function noCls(o,x,y,w){
   var st=statusObra(o.id), p=POS_CLS[posObra(o)], sel=CLS.sel===o.id, h=30;
   var rot=o.curto.length>Math.floor(w/7.2)?o.curto.slice(0,Math.floor(w/7.2)-1)+'…':o.curto;
-  return '<g class="cls-no '+st+(sel?' sel':'')+'" data-act="cls-obra" data-id="'+o.id+'" tabindex="0" role="button" aria-label="'+esc(o.autor+', '+o.titulo)+'" style="--k:'+p[1]+'"><title>'+esc(o.autor+' · '+o.titulo+' · '+anoTxt(o))+'</title>'+
+  return '<g class="cls-no '+st+(sel?' sel':'')+'" data-act="cls-obra" data-id="'+o.id+'" tabindex="0" role="button" aria-label="'+esc(o.autor+', '+o.titulo)+'" style="--k:'+p[1]+';--i:'+(clsNoI++)+'"><title>'+esc(o.autor+' · '+o.titulo+' · '+anoTxt(o))+'</title>'+
     '<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="9"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle">'+esc(rot)+'</text></g>';
 }
 function quebrar(t,n){ var ps=t.split(' '), l=[], c=''; ps.forEach(function(p){ if((c+' '+p).trim().length>n){ l.push(c.trim()); c=p; } else c+=' '+p; }); if(c.trim()) l.push(c.trim()); return l; }
 function mapaPerguntas(W){
   var col=function(pos){ return OBRAS_CLS.filter(function(o){ return posObra(o)===pos; }); };
   var fav=col('favor'), con=col('contra'), ctx=col('contexto'), w=Math.min(168,Math.max(120,(W-260)/2-20)), passo=38;
-  var alto=Math.max(fav.length,con.length,6)*passo+40, cx=W/2, cy=alto/2+10, linhasCtx=Math.ceil(ctx.length/Math.max(1,Math.floor((W-20)/(w+12))));
+  /* Com muitas obras de um lado e largura para isso, elas se dividem em duas colunas: a de fora fica meio passo
+     abaixo, e a ligação dela passa reta pelo vão entre duas obras da coluna de dentro. */
+  var cabe=W>=4*w+24+236+90, nCols=function(l){ return cabe&&l.length>12?2:1; }, nf=nCols(fav), nc=nCols(con);
+  var linhas=function(l,n){ return n===2?Math.ceil(l.length/2)+0.5:l.length; };
+  var alto=Math.max(linhas(fav,nf),linhas(con,nc),6)*passo+40, cx=W/2, cy=alto/2+10, porLinha=Math.max(1,Math.floor((W-20)/(w+12))), linhasCtx=Math.ceil(ctx.length/porLinha);
   var H=alto+40+linhasCtx*passo+40, s='', nos='';
-  var xs=w/2+12, xd=W-w/2-12;
-  var poe=function(lista,x){ var y0=cy-(lista.length-1)*passo/2; return lista.map(function(o,i){ return {o:o,x:x,y:y0+i*passo}; }); };
-  var pf=poe(fav,xd), pc=poe(con,xs);
-  var porLinha=Math.max(1,Math.floor((W-20)/(w+12))), py=alto+40, pctx=ctx.map(function(o,i){ var lin=Math.floor(i/porLinha), nl=Math.min(porLinha,ctx.length-lin*porLinha), larg=nl*(w+12)-12; return {o:o,x:(W-larg)/2+w/2+(i%porLinha)*(w+12),y:py+20+lin*passo}; });
-  pf.concat(pc).forEach(function(p){ s+='<path class="cls-liga" style="--k:'+POS_CLS[posObra(p.o)][1]+'" d="M'+cx+' '+cy+' C'+((cx+p.x)/2)+' '+cy+' '+((cx+p.x)/2)+' '+p.y+' '+(p.x+(p.x>cx?-w/2:w/2))+' '+p.y+'"/>'; });
-  pctx.forEach(function(p){ s+='<path class="cls-liga" style="--k:'+POS_CLS.contexto[1]+'" d="M'+cx+' '+(cy+62)+' C'+cx+' '+((cy+62+p.y)/2)+' '+p.x+' '+((cy+62+p.y)/2)+' '+p.x+' '+(p.y-15)+'"/>'; });
+  var poe=function(lista,lado,n){
+    var xf=lado>0?W-w/2-12:w/2+12, xd=xf-lado*(w+12);
+    if(n===1){ var y0=cy-(lista.length-1)*passo/2; return lista.map(function(o,i){ return {o:o,x:xf,y:y0+i*passo,lado:lado}; }); }
+    var nd=Math.ceil(lista.length/2), nfo=lista.length-nd, yt=cy-((nd-1)*passo+(nfo===nd?passo/2:0))/2;
+    return lista.map(function(o,i){ var k=Math.floor(i/2); return i%2===0?{o:o,x:xd,y:yt+k*passo,lado:lado}:{o:o,x:xf,y:yt+passo/2+k*passo,lado:lado,passa:xd-lado*(w/2+16)}; });
+  };
+  var pf=poe(fav,1,nf), pc=poe(con,-1,nc), xRot=function(lado,n){ var xf=lado>0?W-w/2-12:w/2+12; return n===2?xf-lado*(w+12)/2:xf; };
+  var py=alto+40, pctx=ctx.map(function(o,i){ var lin=Math.floor(i/porLinha), nl=Math.min(porLinha,ctx.length-lin*porLinha), larg=nl*(w+12)-12; return {o:o,x:(W-larg)/2+w/2+(i%porLinha)*(w+12),y:py+20+lin*passo}; });
+  pf.concat(pc).forEach(function(p){
+    var borda=p.x-p.lado*w/2, alvo=p.passa||borda, mx=(cx+alvo)/2;
+    s+='<path class="cls-liga" pathLength="1" style="--k:'+POS_CLS[posObra(p.o)][1]+'" d="M'+cx+' '+cy+' C'+mx+' '+cy+' '+mx+' '+p.y+' '+alvo+' '+p.y+(p.passa?' L'+borda+' '+p.y:'')+'"/>';
+  });
+  pctx.forEach(function(p){ s+='<path class="cls-liga" pathLength="1" style="--k:'+POS_CLS.contexto[1]+'" d="M'+cx+' '+(cy+62)+' C'+cx+' '+((cy+62+p.y)/2)+' '+p.x+' '+((cy+62+p.y)/2)+' '+p.x+' '+(p.y-15)+'"/>'; });
   var q=quebrar(QUAESTIO_CLS.pt+'?',22), ql=quebrar(QUAESTIO_CLS.la,26);
   s+='<g class="cls-centro" data-act="cls-aba" data-a="questao" role="button" tabindex="0"><title>Abrir a questão</title><ellipse cx="'+cx+'" cy="'+cy+'" rx="118" ry="62"/>'+
     q.map(function(l,i){ return '<text x="'+cx+'" y="'+(cy-14+i*17-(q.length-2)*8)+'" text-anchor="middle" class="q">'+esc(l)+'</text>'; }).join('')+
     '<text x="'+cx+'" y="'+(cy+40)+'" text-anchor="middle" class="la">'+esc(ql[0]+'…')+'</text></g>';
-  s+='<text class="cls-rot" x="'+xs+'" y="22" text-anchor="middle">Contra · videtur quod non</text><text class="cls-rot" x="'+xd+'" y="22" text-anchor="middle">A favor · sed contra</text><text class="cls-rot" x="'+cx+'" y="'+(alto+40)+'" text-anchor="middle">Contexto e tradição</text>';
+  s+='<text class="cls-rot" x="'+xRot(-1,nc)+'" y="22" text-anchor="middle">Contra · videtur quod non</text><text class="cls-rot" x="'+xRot(1,nf)+'" y="22" text-anchor="middle">A favor · sed contra</text><text class="cls-rot" x="'+cx+'" y="'+(alto+40)+'" text-anchor="middle">Contexto e tradição</text>';
   pf.concat(pc,pctx).forEach(function(p){ nos+=noCls(p.o,p.x,p.y,w); });
   return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Mapa da questão">'+s+nos+'</svg>';
 }
@@ -2854,13 +3061,13 @@ function mapaPerguntasEstreito(){
 }
 function chipObraCls(o){ return '<button class="cls-chip '+statusObra(o.id)+(CLS.sel===o.id?' sel':'')+'" data-act="cls-obra" data-id="'+o.id+'" style="--k:'+POS_CLS[posObra(o)][1]+'"><b>'+esc(o.curto)+'</b><small>'+esc(anoTxt(o))+'</small></button>'; }
 function mapaTempo(W){
-  var l=OBRAS_CLS.slice().sort(function(a,b){ return a.ano-b.ano; }), passo=78, w=140, n=l.length, Wt=Math.max(W,90+(n-1)*passo+80), eixo=170, faixas=[-62,62,-124,124], H=330, pos={};
+  var l=OBRAS_CLS.slice().sort(function(a,b){ return a.ano-b.ano; }), passo=78, w=140, n=l.length, Wt=Math.max(W,90+(n-1)*passo+80), eixo=190, faixas=[-62,62,-124,124], H=372, pos={};
   l.forEach(function(o,i){ pos[o.id]={x:70+i*passo,y:eixo+faixas[i%4]}; });
   var eras=[['Antiguidade',-1e9,300],['Idade Média',300,1500],['Modernidade',1500,1900],['Séculos XX e XXI',1900,1e9]], s='';
-  eras.forEach(function(e,k){ var ix=l.map(function(o,i){ return o.ano>=e[1]&&o.ano<e[2]?i:-1; }).filter(function(i){ return i>=0; }); if(!ix.length) return; var x0=70+ix[0]*passo-passo/2+4, x1=70+ix[ix.length-1]*passo+passo/2-4; s+='<rect class="cls-era'+(k%2?' b':'')+'" x="'+x0+'" y="8" width="'+(x1-x0)+'" height="'+(H-16)+'" rx="10"/><text class="cls-rot" x="'+((x0+x1)/2)+'" y="28" text-anchor="middle">'+e[0]+'</text>'; });
+  eras.forEach(function(e,k){ var ix=l.map(function(o,i){ return o.ano>=e[1]&&o.ano<e[2]?i:-1; }).filter(function(i){ return i>=0; }); if(!ix.length) return; var x0=70+ix[0]*passo-passo/2+4, x1=70+ix[ix.length-1]*passo+passo/2-4; s+='<rect class="cls-era'+(k%2?' b':'')+'" x="'+x0+'" y="8" width="'+(x1-x0)+'" height="'+(H-16)+'" rx="10"/><text class="cls-rot" x="'+((x0+x1)/2)+'" y="27" text-anchor="middle">'+e[0]+'</text>'; });
   s+='<line class="cls-eixo" x1="30" y1="'+eixo+'" x2="'+(Wt-30)+'" y2="'+eixo+'"/>';
   l.forEach(function(o){ var p=pos[o.id]; s+='<line class="cls-haste" x1="'+p.x+'" y1="'+eixo+'" x2="'+p.x+'" y2="'+p.y+'"/><circle class="cls-marco" cx="'+p.x+'" cy="'+eixo+'" r="3.5"/><text class="cls-ano" x="'+p.x+'" y="'+(p.y+(p.y<eixo?-20:28))+'" text-anchor="middle">'+esc(anoTxt(o))+'</text>'; });
-  l.forEach(function(o){ (o.inf||[]).forEach(function(f){ var a=pos[f], b=pos[o.id]; if(!a||!b) return; var mx=(a.x+b.x)/2, my=Math.min(a.y,b.y)-40-Math.min(60,Math.abs(b.x-a.x)/8); s+='<path class="cls-inf" d="M'+a.x+' '+(a.y-15)+' Q'+mx+' '+my+' '+b.x+' '+(b.y-15)+'" marker-end="url(#cls-seta)"/>'; }); });
+  l.forEach(function(o){ (o.inf||[]).forEach(function(f){ var a=pos[f], b=pos[o.id]; if(!a||!b||(CLS.sel!==o.id&&CLS.sel!==f)) return; var mx=(a.x+b.x)/2, my=Math.min(a.y,b.y)-40-Math.min(60,Math.abs(b.x-a.x)/8); s+='<path class="cls-inf" pathLength="1" d="M'+a.x+' '+(a.y-15)+' Q'+mx+' '+my+' '+b.x+' '+(b.y-15)+'" marker-end="url(#cls-seta)"/>'; }); });
   var nos=l.map(function(o){ return noCls(o,pos[o.id].x,pos[o.id].y,w); }).join('');
   return '<svg viewBox="0 0 '+Wt+' '+H+'" width="'+Wt+'" height="'+H+'" role="img" aria-label="Linha do tempo"><defs><marker id="cls-seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="cls-seta"/></marker></defs>'+s+nos+'</svg>';
 }
@@ -2877,7 +3084,7 @@ function mapaArtes(W){
   s+='<line class="cls-raio" x1="'+cx+'" y1="'+cy+'" x2="'+cx+'" y2="'+(cy-R-10)+'"/>';
   s+='<text class="cls-rot" x="'+(cx-R*0.83)+'" y="'+(cy+R*0.92*Math.sin(ang(146))+72)+'" text-anchor="middle">Trivium</text><text class="cls-rot" x="'+(cx+R*0.69)+'" y="'+(cy+R*0.92*Math.sin(ang(46))+72)+'" text-anchor="middle">Quadrivium</text>';
   var arte=function(a,x,y,r,cls){ var n=obrasDaArte(a[0]), lidas=n.filter(function(o){ return statusObra(o.id)==='lida'; }).length;
-    return '<g class="cls-arte '+cls+(CLS.arte===a[0]?' sel':'')+'" data-act="cls-arte" data-a="'+a[0]+'" role="button" tabindex="0"><circle cx="'+x+'" cy="'+y+'" r="'+r+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" class="nm">'+esc(a[1])+'</text><text x="'+x+'" y="'+(y+15)+'" text-anchor="middle" class="ct">'+lidas+'/'+n.length+' obras</text></g>'; };
+    return '<g class="cls-arte '+cls+(CLS.arte===a[0]?' sel':'')+'" data-act="cls-arte" data-a="'+a[0]+'" role="button" tabindex="0" style="--i:'+(clsNoI++)+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" class="nm">'+esc(a[1])+'</text><text x="'+x+'" y="'+(y+15)+'" text-anchor="middle" class="ct">'+lidas+'/'+n.length+' obras</text></g>'; };
   pts.forEach(function(p){ nos+=arte(p[0],p[1],p[2],46,p[0][2]); });
   nos+=arte(teo,cx,cy-R-10,44,'alto')+arte(fil,cx,cy,62,'alto centro');
   return '<svg viewBox="0 0 '+W+' '+(H+40)+'" width="'+W+'" height="'+(H+40)+'" role="img" aria-label="As sete artes">'+s+nos+'</svg>';
@@ -2890,6 +3097,10 @@ function listaArteCls(){
 function desenharMapaCls(){
   var c=document.getElementById('cls-mapa'); if(!c) return;
   var W=Math.max(300,c.clientWidth-2);
+  clsNoI=0;
+  if(CLS.mapaVisto!==CLS.mapa){ CLS.mapaVisto=CLS.mapa; CLS.mapaT0=Date.now(); }
+  c.classList.toggle('ligando',noAr(CLS.fichaT0,700)); c.style.setProperty('--df','-'+Math.max(0,Date.now()-(CLS.fichaT0||0))+'ms');
+  if(noAr(CLS.mapaT0,1600)){ c.classList.add('nascendo'); c.style.setProperty('--dt','-'+(Date.now()-CLS.mapaT0)+'ms'); } else { c.classList.remove('nascendo'); c.style.removeProperty('--dt'); }
   if(CLS.mapa==='perguntas') c.innerHTML=W<640?mapaPerguntasEstreito():mapaPerguntas(W);
   else if(CLS.mapa==='tempo'){ c.innerHTML='<div class="cls-rolagem">'+mapaTempo(W)+'</div>'; var sel=CLS.sel&&c.querySelector('[data-id="'+CLS.sel+'"]'); if(sel){ var r=c.querySelector('.cls-rolagem'); r.scrollLeft=Math.max(0,sel.getBBox().x-W/2+70); } }
   else c.innerHTML=mapaArtes(Math.min(W,820));
@@ -2902,7 +3113,7 @@ function fichaObraCls(id){
   var e=estadoObra(id), st=e.status||'fila', pos=posObra(o), et=ETAPAS_CLS.filter(function(x){ return x[0]===o.etapa; })[0];
   var ia=function(m){ return CLS.ia[m+':'+id]; }, esp=function(m){ return CLS.iaEsp[m+':'+id]; }, err=function(m){ return CLS.iaErro[m+':'+id]; };
   var perg=e.perguntas||(ia('perguntas')||{}).perguntas, conc=(ia('conceitos')||{}).conceitos, conf=ia('sintese');
-  var h='<article class="painel pad cls-ficha" id="cls-ficha"><div class="cls-ficha-topo"><div><p class="rot">'+esc(et?et[1]:'')+' · '+esc(anoTxt(o))+(o.inicio?' · <span class="pill rubro">Começo sugerido</span>':'')+'</p><h3 data-sem-tr>'+esc(o.titulo)+'</h3><p class="cls-autor" data-sem-tr>'+esc(o.autor)+'</p></div><button class="icone-btn" data-act="cls-fechar" aria-label="Fechar a ficha">'+I.x+'</button></div>'+
+  var h='<article class="painel pad cls-ficha'+(noAr(CLS.fichaT0,480)?' abrindo" style="'+dtAttr(CLS.fichaT0):'')+'" id="cls-ficha"><div class="cls-ficha-topo"><div><p class="rot">'+esc(et?et[1]:'')+' · '+esc(anoTxt(o))+(o.inicio?' · <span class="pill rubro">Começo sugerido</span>':'')+'</p><h3 data-sem-tr>'+esc(o.titulo)+'</h3><p class="cls-autor" data-sem-tr>'+esc(o.autor)+'</p></div><button class="icone-btn" data-act="cls-fechar" aria-label="Fechar a ficha">'+I.x+'</button></div>'+
     '<p class="cls-nota" data-sem-tr>'+esc(o.nota)+'</p>'+blocoTextosCls(o)+
     '<div class="cls-linha"><span class="rotulo">Leitura</span><div class="seg" role="group" aria-label="Situação da leitura">'+Object.keys(STATUS_CLS).map(function(k){ return '<button data-act="cls-status" data-id="'+id+'" data-s="'+k+'" aria-pressed="'+(st===k)+'">'+STATUS_CLS[k]+'</button>'; }).join('')+'</div></div>'+
     '<div class="cls-linha"><span class="rotulo">Na questão</span><div class="seg" role="group" aria-label="Posição na questão">'+Object.keys(POS_CLS).map(function(k){ return '<button data-act="cls-pos" data-id="'+id+'" data-p="'+k+'" aria-pressed="'+(pos===k)+'">'+POS_CLS[k][0]+'</button>'; }).join('')+'</div>'+(e.pos?'':'<small class="nota">Posição inicial sugerida. Mude conforme a sua leitura.</small>')+'</div>'+
@@ -3104,7 +3315,7 @@ function responder(ok){
     else { v.caixa=0; v.proxima=somaDias(hoje(),1); if(!r.errou[v.id]){ r.erradas++; r.errou[v.id]=1; } }
     v.revisado=hoje(); gravar('vocab/'+v.id,v);
   }
-  r.i++; r.mostrar=false; renderModal();
+  r.i++; r.mostrar=false; r.anim={t:'prox',t0:Date.now()}; renderModal();
 }
 
 document.addEventListener('click',function(ev){
@@ -3132,7 +3343,7 @@ document.addEventListener('click',function(ev){
     case 'sala-arq': abrirSala({tipo:'arquivo',id:el.dataset.id}); break;
     case 'cls-aba': flushClsQ(); CLS.tab=el.dataset.a; render(); window.scrollTo(0,0); break;
     case 'cls-mapa': CLS.mapa=el.dataset.m; render(); break;
-    case 'cls-obra': CLS.sel=el.dataset.id; render(); var fch=document.getElementById('cls-ficha'); if(fch) fch.scrollIntoView({behavior:'smooth',block:'nearest'}); break;
+    case 'cls-obra': if(CLS.sel!==el.dataset.id) CLS.fichaT0=Date.now(); CLS.sel=el.dataset.id; render(); var fch=document.getElementById('cls-ficha'); if(fch) fch.scrollIntoView({behavior:'smooth',block:'nearest'}); break;
     case 'cls-fechar': CLS.sel=null; render(); break;
     case 'cls-arte': CLS.arte=CLS.arte===el.dataset.a?null:el.dataset.a; render(); break;
     case 'cls-status': var es=JSON.parse(JSON.stringify(estadoObra(el.dataset.id))); es.status=el.dataset.s; if(el.dataset.s==='lida') es.lida=hoje(); clsGravar('obra-'+el.dataset.id,es); var bl=S.banco.filter(function(x){ return x.classica===el.dataset.id; })[0]; if(bl&&el.dataset.s==='lida'&&bl.status!=='concluido'){ bl.status='concluido'; bl.concluido=hoje(); gravar('banco/'+bl.id,bl); } render(); break;
@@ -3141,7 +3352,7 @@ document.addEventListener('click',function(ev){
     case 'cls-flash': var cf=(CLS.ia['conceitos:'+el.dataset.id]||{}).conceitos, ci=cf&&cf[Number(el.dataset.i)]; if(ci){ var vf={latim:ci.termo,pt:ci.definicao,cap:-1,idioma:'pt',origem:'Educação clássica · '+obraCls(el.dataset.id).curto,caixa:0,proxima:hoje(),criado:hoje()}; vf.id=uid(); S.vocab.push(vf); gravar('vocab/'+vf.id,vf); toast('<em>'+esc(ci.termo)+'</em> no vocabulário'); render(); } break;
     case 'cls-sala': clsAbrirSala(el.dataset.id); break;
     case 'mem-comecar': comecarMem(); break;
-    case 'mem-mostrar': if(MEM){ MEM.mostrar=true; render(); } break;
+    case 'mem-mostrar': if(MEM){ MEM.mostrar=true; MEM.anim={t:'revela',t0:Date.now()}; render(); } break;
     case 'mem-seguir': if(MEM) avancarMem(); break;
     case 'mem-nota': if(MEM) avaliarMem(el.dataset.n); break;
     case 'mem-denovo': if(MEM) tentarDeNovoMem(); break;
@@ -3209,11 +3420,11 @@ document.addEventListener('click',function(ev){
     case 'bpm': metBpm(MET.bpm+Number(el.dataset.n)); break;
     case 'drone': droneAlternar(el.dataset.nome, Number(el.dataset.f)); break;
     case 'cap-ver': S.capVer=Number(el.dataset.n); render(); break;
-    case 'parte': var L=lat(), n=el.dataset.n; L.feitos=L.feitos||{}; L.feitos[n]=L.feitos[n]||{}; L.feitos[n][el.dataset.p]=!L.feitos[n][el.dataset.p]; S.lat=L; salvarLat(); render(); break;
+    case 'parte': var L=lat(), n=el.dataset.n; L.feitos=L.feitos||{}; L.feitos[n]=L.feitos[n]||{}; L.feitos[n][el.dataset.p]=!L.feitos[n][el.dataset.p]; if(L.feitos[n][el.dataset.p]) CK={k:n+':'+el.dataset.p,t0:Date.now()}; S.lat=L; salvarLat(); render(); break;
     case 'avancar-cap': var L2=lat(); if(L2.atual<35){ L2.atual++; S.lat=L2; S.capVer=null; salvarLat(); toast('Capitulum '+romano(L2.atual)+': <em lang="la">'+esc(CAPS[L2.atual-1])+'</em>'); render(); } break;
     case 'definir-cap': var L3=lat(); L3.atual=Number(el.dataset.n); S.lat=L3; S.capVer=null; salvarLat(); render(); break;
     case 'revisar': var fila=vocabVencido().filter(function(v){ var f=el.dataset.f; return !f||(f==='pt')===(v.idioma==='pt'); }).sort(function(){ return Math.random()-0.5; }).map(function(v){ return v.id; }); if(!fila.length) return; S.rev={fila:fila,i:0,mostrar:false,certas:0,erradas:0,errou:{}}; S.modal={tipo:'rev'}; renderModal(); break;
-    case 'rev-mostrar': S.rev.mostrar=true; renderModal(); break;
+    case 'rev-mostrar': S.rev.mostrar=true; S.rev.anim={t:'vira',t0:Date.now()}; renderModal(); break;
     case 'rev-resp': responder(el.dataset.ok==='1'); break;
     case 'novo-ex': S.modal={tipo:'ex'}; renderModal(); break;
     case 'editar-ex': S.modal={tipo:'ex',id:el.dataset.id}; renderModal(); break;
