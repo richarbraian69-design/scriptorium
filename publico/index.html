@@ -1131,16 +1131,140 @@ label.chip:has(input:focus-visible){outline:2px solid var(--ac);outline-offset:2
 
 @media (hover:none){.nav button:hover,#config-btn:hover,.cap:hover,.cls-chip:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ══ 30/11 · Identidade atual do JARVIS e do Ora et Labora: blocos claros com o nome embaixo, botões em
+   bloco (canto de 10 px), cartões sólidos de borda fina, laranja cheio só na ação principal, três degraus
+   de texto (tela 17, seção 14, rótulo 11 em maiúsculas). ══ */
+:root{--painel:#141416;--painel-2:#1C1C1E;--bloco:#E8E8ED;--bloco-h:#FFFFFF;--bloco-tx:#0B0B0D;--borda-2:rgba(255,255,255,.12);
+  --anel:0 0 0 2px var(--fundo),0 0 0 4px #fff;--anel-ilha:0 0 0 2px #000,0 0 0 4px #fff}
+
+/* ── 1. Coluna da esquerda: cada seção num bloco claro, o nome embaixo; a aberta ganha o anel branco ── */
+.app{grid-template-columns:84px minmax(0,1fr);column-gap:10px}
+.lateral{padding:16px 0 14px 10px;gap:10px}
+.marca{width:40px;height:40px;border-radius:12px;background:#000;border:1px solid var(--borda-2);color:#fff;margin-bottom:4px}
+.marca svg{width:21px;height:21px}
+.nav{gap:9px}
+.nav button,.nav button:hover,.nav button[aria-current="true"],.nav button[aria-current="true"]:hover,#config-btn,#config-btn:hover{width:70px;height:auto;padding:0;border:0;border-radius:0;background:none;
+  flex-direction:column;gap:4px;color:var(--tx2);font-size:10.5px;font-weight:600;line-height:1.2;transform:none}
+.nav button > svg,#config-btn > svg{box-sizing:border-box;width:40px;height:40px;padding:10px;border-radius:12px;background:var(--bloco);color:var(--bloco-tx);stroke-width:1.8;
+  transition:transform .32s var(--mola),background .18s,box-shadow .25s}
+.nav button:hover > svg{background:var(--bloco-h);transform:translateY(-1px) scale(1.07)}
+.nav button:active > svg{transform:scale(.9);transition-duration:.1s}
+.nav button[aria-current="true"]{color:#fff;font-weight:700}
+.nav button[aria-current="true"] > svg{background:#fff;box-shadow:var(--anel)}
+.nav button > span:not(.qtd){position:static;width:auto;height:auto;clip:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70px}
+.nav .qtd,.nav button[aria-current="true"] .qtd{top:-5px;right:7px;min-width:19px;height:19px;border-radius:10px;background:var(--painel-2);color:#fff;font-size:10.5px;font-weight:700;line-height:19px;box-shadow:0 0 0 2px var(--fundo)}
+.nav .qtd.rubro{background:#FF3B30}
+.nav button.rodando{border:0}
+.nav button.rodando::before{display:none}
+.nav button.rodando > svg{background:var(--ac);color:var(--bloco-tx);animation:sinal-bloco 1.6s ease-in-out infinite}
+@keyframes sinal-bloco{0%,100%{box-shadow:0 0 0 2px var(--fundo),0 0 0 3px rgba(255,159,10,.0)}50%{box-shadow:0 0 0 2px var(--fundo),0 0 0 5px rgba(255,159,10,.55)}}
+.nav-rotulo{width:28px;margin:3px 0}
+#config-btn > svg{background:var(--painel-2);color:var(--tx2);box-shadow:inset 0 0 0 1px var(--borda-2)}
+#config-btn:hover > svg{background:#2C2C2E;color:#fff}
+#config-btn span{position:static;width:auto;height:auto;clip:auto}
+.lateral-pe{gap:10px}
+.lateral-pe::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+
+/* ── 2. Topo: título da tela em 17; a ação principal em laranja cheio ── */
+.topo-tit{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.btn-ac,.btn-ac:hover{background:var(--ac);color:var(--bloco-tx);font-weight:700}
+.btn-ac:hover{background:#FFB340}
+
+/* ── 3. Botões em bloco: forte = branco; discreto = escuro com borda ── */
+.btn{border-radius:10px;font-weight:650;font-size:13px;height:auto;min-height:34px;padding:6px 14px}
+.btn-p{border-radius:9px;min-height:28px;padding:4px 11px;font-size:12.5px}
+.btn-escuro,.btn.on{background:#fff;color:var(--bloco-tx)}
+.btn-escuro:hover{background:var(--bloco)}
+.btn-claro{background:var(--painel-2);border:1px solid var(--borda-2);color:#fff}
+.btn-claro:hover{background:#2C2C2E;border-color:rgba(255,255,255,.2)}
+.banner .btn{background:var(--painel-2)}
+.icone-btn{border-radius:9px}
+.icone-btn:hover{background:rgba(255,255,255,.1)}
+.chip,.seg button,label.chip{border-radius:9px;background:var(--painel-2);border:1px solid var(--borda-2);font-size:12.5px;font-weight:600}
+.chip:hover,.seg button:hover{background:#2C2C2E}
+.chip[aria-pressed="true"],.seg button[aria-pressed="true"],label.chip:has(input:checked){background:#fff;color:var(--bloco-tx);border-color:#fff}
+.chip.novo{border-style:dashed;background:transparent}
+.cls-abas button,.cls-abas button:hover,.cls-abas button[aria-pressed="true"]{border:0;background:none}
+.link{color:var(--tx);text-decoration-color:rgba(255,255,255,.3)}
+.link:hover{text-decoration-color:#fff}
+
+/* ── 4. Cartões sólidos de borda fina; caixas de dentro um tom acima ── */
+.painel,.pratica,.cartao,.lado,.sala-bloco,.cls-ficha{background:var(--painel);border:1px solid var(--borda);border-radius:14px}
+.lado{border-radius:16px}
+.banner,.faixa{background:var(--painel-2);border:1px solid var(--borda-2);border-radius:14px}
+.captura,.ferr,.forma,.cron,.est-arte,.cls-conc,.cor-item,.ene-det,.dic-img img{background:var(--painel-2);border:1px solid var(--borda-2)}
+.captura,.ferr,.forma,.cron,.cls-conc{border-radius:12px}
+.sala-visor{background:var(--painel);border-color:var(--borda)}
+.it-tipo{background:var(--painel-2);border-radius:9px;box-shadow:inset 0 0 0 1px var(--borda-2)}
+.it:hover{background:rgba(255,255,255,.035)}
+.cap{background:var(--painel);border-color:var(--borda);border-radius:10px}
+.cap.feito{background:var(--painel-2);border-color:var(--borda-2)}
+.mem-texto.vazio-mem{border-color:var(--borda-2);border-radius:12px}
+/* marcar: quadradinho arredondado como no Ora */
+.circ{border-radius:7px}
+.cls-st{border-radius:4px}
+/* etiquetas: a mesma peça do Ora, com o pontinho quadrado da cor */
+.tag{min-height:20px;height:auto;padding:1px 8px 1px 7px;border-radius:7px;background:rgba(255,255,255,.09);color:var(--tx2);font-size:12px;font-weight:600}
+.tag::before{border-radius:2px}
+.pill{border-radius:7px}
+.ponto{border-radius:3px}
+
+/* ── 5. Campos em bloco ── */
+.campo,input.campo,select.campo{background:var(--painel-2);border:1px solid var(--borda-2);border-radius:11px;transition:border-color .2s,box-shadow .3s}
+textarea.campo{border-radius:11px}
+.campo:focus{border-color:rgba(255,255,255,.35);box-shadow:0 0 0 4px rgba(255,255,255,.05)}
+
+/* ── 6. Texto: tela 17, seção 14, rótulo 11 em maiúsculas ── */
+.rot,.secao-topo .rot,.pagina > div:first-child + * .rot{font-size:14px;font-weight:650;color:var(--tx)}
+.num small,.mem-rot,.sala-bloco h4,.cls-rot-h,.ene-num,.grupo-rot,.paleta-linha > span,.exs-form .cab,.ch,.mem-ref{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+.num b,.mem-num b,.grande,.cron b,.cap-grande b{font-size:21px}
+.num span{font-size:13px}
+.pratica h3,.cartao h4,.mem-peca h3,.est-tit{font-size:14px;font-weight:650}
+.cls-ficha h3{font-size:17px;font-weight:650}
+.banner blockquote{font-size:16px;font-weight:500;letter-spacing:-.005em}
+label,.rotulo{font-size:12px;font-weight:600}
+
+/* ── 7. O que flutua: sólido, com sombra, e nasce de onde sai ── */
+.config-pop,.envios,.leitor-sum{background:var(--painel-2);border:1px solid var(--borda-2);border-radius:16px}
+.config-pop > button,.config-pop .idioma-sel{border-radius:11px}
+.config-pop > button:hover,.config-pop .idioma-sel:hover{background:rgba(255,255,255,.08)}
+.folha{background:var(--painel);border:1px solid var(--borda-2);border-radius:22px}
+.veu{background:rgba(0,0,0,.66)}
+.toast{background:var(--painel-2);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:14px}
+.sala-topo .icone-btn{border-radius:11px;background:var(--painel-2);border-color:var(--borda-2)}
+
+/* ── 8. Celular: os blocos numa fileira embaixo, com o nome ── */
+@media (max-width:860px){
+  .lateral{padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));gap:2px;background:rgba(20,20,22,.96);justify-content:space-around}
+  .nav{gap:2px;justify-content:space-around;flex:1}
+  .nav button,.nav button:hover,.nav button[aria-current="true"],#config-btn,#config-btn:hover{width:46px;font-size:9.5px;gap:3px}
+  .nav button > svg,#config-btn > svg{width:36px;height:36px;padding:9px;border-radius:11px}
+  .nav button > span:not(.qtd){max-width:48px}
+  .nav button[aria-current="true"] > svg{box-shadow:0 0 0 2px #141416,0 0 0 4px #fff}
+  .nav .qtd,.nav button[aria-current="true"] .qtd{top:-4px;right:0;box-shadow:0 0 0 2px #141416}
+  .nav-rotulo{width:1px;height:30px;margin:0 1px;align-self:flex-start;margin-top:3px}
+  .lateral-pe::before{display:none}
+  .lateral-pe{flex:none}
+  .app{grid-template-columns:minmax(0,1fr);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:480px){
+  .lateral{justify-content:space-between;padding-inline:4px}
+  .nav,.nav button{gap:2px}
+  .nav button,.nav button:hover,.nav button[aria-current="true"],#config-btn,#config-btn:hover{width:43px}
+  .nav button > svg,#config-btn > svg{width:34px;height:34px;padding:8.5px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <div class="entrada" id="entrada" hidden></div>
 <div class="app" id="app">
   <aside class="lateral">
-    <div class="marca" title="Scriptorium" aria-hidden="true">S</div>
+    <div class="marca" title="Scriptorium" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg></div>
     <nav class="nav" id="nav" aria-label="Seções"></nav>
     <div class="lateral-pe">
       <p><em>São Tomás de Aquino,</em> padroeiro dos estudantes, rogai por nós.</p>
-      <button type="button" id="config-btn" data-act="config" aria-haspopup="true" aria-expanded="false" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg><span>Configurações</span></button>
+      <button type="button" id="config-btn" data-act="config" aria-haspopup="true" aria-expanded="false" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg><span aria-hidden="true">Ajustes</span></button>
       <div class="config-pop" id="config-pop" role="menu" hidden>
         <label class="idioma-sel" data-sem-tr><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2.2 3 4.5 3 7s-1 4.8-3 7c-2-2.2-3-4.5-3-7s1-4.8 3-7z"/></svg><select id="idioma" aria-label="Idioma / Lingua"><option value="pt">Português</option><option value="la">Latina</option></select></label>
         <button type="button" data-act="sair" id="sair-btn" hidden>Sair</button>
@@ -1568,7 +1692,8 @@ function entradaVista(v){
 function renderNav(){
   var nav=document.getElementById('nav'), chave=VISTAS.length+LANG;
   if(nav.dataset.n!==chave){
-    nav.innerHTML=VISTAS.map(function(v){ return (v[0]==='latim'?'<p class="nav-rotulo">Práticas diárias</p>':'')+'<button data-act="ver" data-v="'+v[0]+'" title="'+v[1]+'">'+I[v[2]]+'<span>'+v[1]+'</span></button>'; }).join('');
+    var CURTO={banco:'Banco',classica:'Clássica'};
+    nav.innerHTML=VISTAS.map(function(v){ return (v[0]==='latim'?'<p class="nav-rotulo">Práticas diárias</p>':'')+'<button data-act="ver" data-v="'+v[0]+'" title="'+v[1]+'" aria-label="'+v[1]+'">'+I[v[2]]+'<span aria-hidden="true">'+(CURTO[v[0]]||v[1])+'</span></button>'; }).join('');
     nav.dataset.n=chave;
   }
   var q={banco:filaAtiva().length, arquivos:S.arqs.filter(function(a){ return !a.obra; }).length, latim:vocabVencido().length};
