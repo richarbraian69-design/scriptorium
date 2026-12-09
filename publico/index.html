@@ -1255,11 +1255,121 @@ label,.rotulo{font-size:12px;font-weight:600}
   .nav button > svg,#config-btn > svg{width:34px;height:34px;padding:8.5px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ══ 09/12 · Hierarquia visual. Cinco degraus, cada um com tamanho, peso e cor próprios:
+   1. tela (20, 700, branco) · 2. seção (15, 700, branco) · 3. cartão (15, 650, branco)
+   4. item de lista (14, 600, branco) · 5. apoio (13, 400, cinza) e meta (12, cinza-escuro)
+   Rótulos de grupo em 11 maiúsculo. Números que importam em 28. Mais ar entre seções do que dentro delas. ══ */
+.topo{margin-bottom:22px}
+.topo-tit{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.pagina,.vista{gap:30px}
+.secao{gap:12px}
+.pagina > div:first-child{gap:12px}
+.intro{font-size:13px;color:var(--tx3);line-height:1.5}
+
+/* 2. seção */
+.rot,.secao .rot,.secao-topo .rot{font-size:15px;font-weight:700;color:var(--tx);letter-spacing:-.005em;text-transform:none}
+.secao-topo{align-items:center;min-height:32px}
+.secao-topo .nota{font-size:12.5px;color:var(--tx3)}
+.secao-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:7px;background:var(--painel-2);box-shadow:inset 0 0 0 1px var(--borda-2);color:var(--tx2);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.secao-tg{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;color:var(--tx);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.secao-tg .seta{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--painel-2);box-shadow:inset 0 0 0 1px var(--borda-2);color:var(--tx2);transition:transform .28s var(--mola)}
+.secao-tg .seta svg{width:13px;height:13px}
+.secao-tg[aria-expanded="true"] .seta{transform:rotate(90deg)}
+.secao-tg:hover .seta{color:#fff;background:#2C2C2E}
+.secao-tg .secao-n{margin-left:2px}
+
+/* 3. cartão */
+.pratica h3,.cartao h4,.mem-peca h3,.ene-cartao b,.est-tit,.folha-topo h3,.cls-qcol-tit{font-size:15px;font-weight:650;color:var(--tx)}
+.pratica-topo{min-height:26px}
+.pratica .sub,.cartao .nota{font-size:13px;color:var(--tx2)}
+.cap-grande b{font-size:28px;font-weight:700}
+.cap-grande span{font-size:15px;font-weight:600;color:var(--tx2)}
+
+/* 4. itens de lista: título branco em 14/600, o resto recua */
+.it-t b,.ex-t b,.ss-t > span,.cls-it .it-t b,.envio span{font-size:14px;font-weight:600;color:var(--tx)}
+.it-meta,.ex-t small,.ss-t small,.it-meta a{font-size:12px;color:var(--tx3)}
+.ss-min,.ex-bpm{font-size:12.5px;color:var(--tx2)}
+.foco div,.plano-lista div{font-size:13.5px}
+.plano-lista small{font-size:12px;color:var(--tx3)}
+.ck > span:not(.circ){font-size:14px}
+/* palavras: o termo manda, o significado recua */
+.voc{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) auto auto;gap:4px 16px;padding:11px 10px 11px 16px;align-items:start}
+.voc b{font-size:14px;font-weight:650;color:var(--tx);line-height:1.35}
+.voc span:not(.caixas){font-size:13px;color:var(--tx2);line-height:1.45}
+.voc .caixas,.voc .icone-btn{align-self:center}
+@media (max-width:560px){.voc{grid-template-columns:minmax(0,1fr) auto auto}}
+
+/* números e destaques */
+.grande,.num b,.mem-num b{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.grande small{display:block;margin:4px 0 0;font-size:13px;font-weight:500;color:var(--tx2)}
+.mem-hoje-t{font-size:16px;font-weight:650}
+.nota{color:var(--tx2)}
+.nota b{color:var(--tx);font-weight:650}
+.vazio{font-size:13.5px;color:var(--tx3)}
+.faixa{font-size:13.5px;color:var(--tx2)}
+.faixa b{color:var(--tx);font-weight:650}
+
+/* listas mais calmas: separador mais leve que a borda do cartão */
+.painel > .it + .it::before,.painel > .ex + .ex::before,.painel > .ss + .ss::before,.painel > .voc + .voc::before{opacity:.6}
+.grupo-rot{padding:14px 16px 6px}
+
+/* ── Menu recolhível ── */
+.menu-tg{box-sizing:border-box;width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0;border-radius:12px;border:0;background:var(--painel-2);box-shadow:inset 0 0 0 1px var(--borda-2);color:var(--tx2);cursor:pointer;transition:transform .25s var(--mola),background .15s,color .15s}
+.menu-tg svg{width:19px;height:19px}
+.menu-tg:hover{background:#2C2C2E;color:#fff}
+.menu-tg:active{transform:scale(.9)}
+.app{transition:grid-template-columns .34s var(--suave)}
+@media (min-width:861px){
+  .app.recolhido{grid-template-columns:60px minmax(0,1fr)}
+  .app.recolhido .marca,.app.recolhido .nav,.app.recolhido .lateral-pe{display:none}
+  .app.recolhido .menu-tg{background:var(--bloco);color:var(--bloco-tx);box-shadow:none}
+}
+@media (max-width:860px){.menu-tg{display:none}}
+
+/* ── Tipos numa caixa de seleção ── */
+.sel-tipo{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--tx3);margin:0}
+.sel-wrap{position:relative;display:inline-flex;align-items:center}
+.sel-cor{position:absolute;left:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:2px;background:var(--t);pointer-events:none}
+select.campo.sel{-webkit-appearance:none;appearance:none;width:auto;min-width:180px;padding:7px 32px 7px 27px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;
+  background:var(--painel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px}
+select.campo.sel:hover{background-color:#2C2C2E}
+select[data-cls-etapa].campo.sel{padding-left:14px}
+.captura-tipo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.filtros .campo:not(select){width:220px;max-width:100%}
+
+/* ── Clássica: quadro por situação de leitura ── */
+.cls-quadro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.cls-qcol{display:grid;gap:8px;align-content:start;min-width:0;padding:12px;border-radius:16px;background:var(--painel);border:1px solid var(--borda)}
+.cls-qcol-tit{margin:0 2px 4px;display:flex;align-items:center}
+.cls-card{display:grid;gap:4px;width:100%;text-align:left;padding:11px 13px;border-radius:12px;background:var(--painel-2);border:1px solid var(--borda-2);color:var(--tx);font:inherit;cursor:pointer;transition:transform .3s var(--mola),background .15s,border-color .15s}
+.cls-card:hover{background:#232326;border-color:rgba(255,255,255,.22);transform:translateY(-2px)}
+.cls-card:active{transform:scale(.98);transition-duration:.1s}
+.cls-card.sel{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.cls-card-autor{font-size:12px;color:var(--tx3)}
+.cls-card b{font-size:14px;font-weight:650;line-height:1.3}
+.cls-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--tx2)}
+.cls-card-meta em{font-style:normal;color:var(--tx);font-weight:600}
+.cls-abas button,.cls-abas button:hover{color:var(--tx3);font-size:15px;font-weight:600}
+.cls-abas button[aria-pressed="true"]{color:#fff;font-weight:700}
+.cls-card-meta .pt{width:7px;height:7px;border-radius:2px;flex:none}
+.cls-qvazio{padding:6px 4px;font-size:12.5px;color:var(--tx3)}
+.cls-qmais{justify-self:start;margin-top:2px}
+#vista.entrando .cls-qcol{animation:cartao-entra .42s var(--suave) both;animation-delay:calc(var(--dt,0ms) + 60ms)}
+#vista.entrando .cls-qcol:nth-child(2){animation-delay:calc(var(--dt,0ms) + 110ms)}
+#vista.entrando .cls-qcol:nth-child(3){animation-delay:calc(var(--dt,0ms) + 160ms)}
+@media (max-width:900px){.cls-quadro{grid-template-columns:minmax(0,1fr)}}
+
+/* Hoje sem a frase e sem a coluna da direita */
+.conteudo.so-vista{grid-template-columns:minmax(0,1fr);grid-template-areas:"vista"}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
 <div class="entrada" id="entrada" hidden></div>
 <div class="app" id="app">
   <aside class="lateral">
+    <button type="button" class="menu-tg" id="menu-tg" data-act="menu-tg" aria-expanded="true" aria-label="Recolher o menu" title="Recolher o menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
     <div class="marca" title="Scriptorium" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg></div>
     <nav class="nav" id="nav" aria-label="Seções"></nav>
     <div class="lateral-pe">
@@ -1379,6 +1489,7 @@ var I = {
   curso:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',
   tema:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>',
   memoria:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  seta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
   outro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>'
 };
 var SERVIDOR = !!window.SCRIPTORIUM_SERVIDOR;
@@ -1671,7 +1782,6 @@ function render(){
   var fn={hoje:vHoje,banco:vBanco,arquivos:vArquivos,classica:vClassica,latim:vLatim,violino:vViolino,memoria:vMemoria}[S.view]||vHoje;
   v.innerHTML=(S.semDb?'<div class="faixa" style="max-width:1160px;margin:0 auto 18px"><span>Este painel guarda seus estudos no Claude. Abra o Scriptorium pelo link do artifact, dentro do Claude, para salvar.</span></div>':'')+fn();
   entradaVista(v);
-  if(S.view==='hoje') iniciarBanner();
   if(S.view==='classica'&&CLS.tab==='mapa'){ desenharMapaCls(); var cm=document.getElementById('cls-mapa'); if(cm) clsLarg=cm.clientWidth; }
   if(SALA) renderSalaLado();
   if(!S.modal) document.getElementById('camada').innerHTML='';
@@ -1680,6 +1790,19 @@ function render(){
    A tela é refeita a cada mudança. Para uma entrada não recomeçar a cada redesenho, quem ainda
    está entrando volta com um atraso negativo (--dt) e continua de onde estava. */
 var RV={chave:null,t0:0};
+/* Menu da esquerda recolhido (só no computador; no celular a fileira de baixo fica sempre). */
+function menuRecolhido(sim){
+  var a=document.getElementById('app'), b=document.getElementById('menu-tg'); if(!a||!b) return;
+  a.classList.toggle('recolhido',!!sim); lsSet('scr-menu',sim?'recolhido':'');
+  b.setAttribute('aria-expanded',String(!sim)); b.setAttribute('aria-label',sim?'Mostrar o menu':'Recolher o menu'); b.title=b.getAttribute('aria-label');
+}
+/* Seções que se recolhem (palavras, últimos estudos, últimos treinos): começam recolhidas e a escolha fica guardada. */
+var RECOLHIDO=(function(){ try{ return JSON.parse(lsGet('scr-recolhido')||'{}')||{}; }catch(e){ return {}; } })();
+function recolhido(k){ return RECOLHIDO[k]!==false; }
+function secaoTg(k,titulo,n,extra){
+  var r=recolhido(k);
+  return '<div class="secao-topo"><button class="secao-tg" data-act="recolher" data-k="'+k+'" aria-expanded="'+(!r)+'"><span class="seta" aria-hidden="true">'+I.seta+'</span>'+titulo+(n!=null?'<span class="secao-n">'+n+'</span>':'')+'</button>'+(r?'':(extra||''))+'</div>';
+}
 function dtAttr(t0){ return '--dt:-'+Math.max(0,Date.now()-t0)+'ms'; }
 function noAr(t0,ms){ return !!t0 && Date.now()-t0<ms; }
 function faseAttr(ms){ return '--fase:-'+(Date.now()%ms)+'ms'; }
@@ -1930,7 +2053,7 @@ function vHoje(){
   var semana=daSemana();
   var listaSemana = semana.length ? '<div class="painel">'+semana.map(linhaItem).join('')+'</div>' :
     '<div class="painel"><p class="vazio">Nada escolhido para esta semana. No <button class="link" data-act="ver" data-v="banco">Banco de estudos</button>, marque com a estrela 1 ou 2 itens da fila.</p></div>';
-  return '<div class="conteudo">'+htmlBanner()+lado+'<div class="vista">'+
+  return '<div class="conteudo so-vista"><div class="vista">'+
     (revisaoPendente()?faixaRevisao():'')+
     '<section class="secao"><div class="secao-topo"><p class="rot">Práticas de hoje</p><p class="nota">'+feitas+' de '+np+' feitas</p></div><div class="praticas">'+cardLatim()+cardViolino()+(SERVIDOR?cardMemoria():'')+'</div></section>'+
     '<section class="secao"><div class="secao-topo"><p class="rot">Anotar para estudar depois</p></div>'+captura('h')+'</section>'+
@@ -1987,7 +2110,7 @@ function faixaRevisao(){
 }
 function captura(k){
   return '<form class="captura" data-form="captura"><div class="captura-linha"><input class="campo" name="texto" id="cap-'+k+'" autocomplete="off" placeholder="Cole um link ou escreva o que quer estudar" aria-label="O que estudar"><button class="btn btn-claro" type="submit">Anotar</button></div>'+
-    '<div class="chips" role="group" aria-label="Tipo de estudo">'+listaAreas().map(function(a){ return '<button type="button" class="chip" data-act="area" data-a="'+esc(a.id)+'" aria-pressed="'+(areaSel()===a.id)+'"><span class="ponto" style="--t:'+esc(a.cor)+'"></span>'+esc(a.nome)+'</button>'; }).join('')+'<button type="button" class="chip novo" data-act="areas">+ Novo tipo</button></div></form>';
+    '<div class="captura-tipo"><label class="sel-tipo"><span>Tipo</span>'+selTipos('area',areaSel(),false,'Novo tipo…')+'</label></div></form>';
 }
 
 /* ---------- Vista: Banco ---------- */
@@ -2006,6 +2129,13 @@ function linhaItem(b){
     '<div class="it-acoes">'+(SERVIDOR?'<button class="icone-btn" data-act="sala-item" data-id="'+esc(b.id)+'" aria-label="Estudar agora" title="Estudar agora">'+I.play+'</button>':'')+(feito?'':'<button class="icone-btn estrela'+(b.semana?' on':'')+'" data-act="semana" data-id="'+esc(b.id)+'" aria-label="'+(b.semana?'Tirar desta semana':'Estudar nesta semana')+'" title="'+(b.semana?'Tirar desta semana':'Estudar nesta semana')+'">'+I.estrela+'</button>')+
       (prox?'<button class="icone-btn" data-act="status" data-id="'+esc(b.id)+'" data-s="'+prox[0]+'" aria-label="'+prox[1]+'" title="'+prox[1]+'">'+(prox[0]==='concluido'?I.check:I.avancar)+'</button>':'')+'</div></div>';
 }
+/* Os tipos de estudo numa caixa de seleção (no lugar da fileira de chips). */
+function selTipos(acao,atual,comTodos,extra){
+  return '<span class="sel-wrap"><span class="sel-cor" style="--t:'+esc(atual?area(atual).cor:'transparent')+'"></span><select class="campo sel" data-sel="'+acao+'" aria-label="Tipo de estudo">'+
+    (comTodos?'<option value=""'+(atual?'':' selected')+'>Todos os tipos</option>':'')+
+    listaAreas().map(function(a){ return '<option value="'+esc(a.id)+'"'+(atual===a.id?' selected':'')+'>'+esc(a.nome)+'</option>'; }).join('')+
+    (extra?'<option value="__tipos">'+extra+'</option>':'')+'</select></span>';
+}
 function chipsFiltro(act,atual){ return '<button class="chip" data-act="'+act+'" data-a="" aria-pressed="'+(!atual)+'">Todos os tipos</button>'+listaAreas().map(function(a){ return '<button class="chip" data-act="'+act+'" data-a="'+esc(a.id)+'" aria-pressed="'+(atual===a.id)+'"><span class="ponto" style="--t:'+esc(a.cor)+'"></span>'+esc(a.nome)+'</button>'; }).join(''); }
 function vBanco(){
   var cont={fila:0,estudando:0,concluido:0,arquivado:0};
@@ -2015,13 +2145,13 @@ function vBanco(){
   var ordP={alta:0,media:1,baixa:2};
   itens.sort(function(a,b){ return (b.semana?1:0)-(a.semana?1:0) || (ordP[a.prioridade]||1)-(ordP[b.prioridade]||1) || String(b.criado||'').localeCompare(String(a.criado||'')); });
   var seg=[['fila','Na fila'],['estudando','Estudando'],['concluido','Concluídos'],['arquivado','Arquivados'],['todos','Todos']].map(function(s){ return '<button data-act="f-status" data-s="'+s[0]+'" aria-pressed="'+(S.fStatus===s[0])+'">'+s[1]+(s[0]!=='todos'?'<small>'+cont[s[0]]+'</small>':'')+'</button>'; }).join('');
-  var chips=chipsFiltro('f-area',S.fArea)+'<button class="chip novo" data-act="areas">Gerenciar tipos</button>';
+
   var corpo = itens.length ? '<div class="painel">'+itens.map(linhaItem).join('')+'</div>' :
     '<div class="painel"><p class="vazio">'+(S.banco.length?'Nada aqui com esses filtros.':'<em>O banco está vazio.</em> Quando vir um vídeo, um livro ou lembrar de um tema, cole o link ou escreva uma frase no campo acima. Organizar fica para a revisão da semana.')+'</p></div>';
   return '<div class="pagina"><div><p class="rot">Banco de estudos</p><h2 class="h2">Tudo o que você quer <em>estudar um dia</em></h2><p class="intro">Anote rápido e organize depois. A estrela leva o item para a tela Hoje. A seta avança o status: na fila, estudando, concluído.</p></div>'+
     captura('b')+(revisaoPendente()?faixaRevisao():'')+
-    '<section class="secao"><div class="secao-topo"><div class="seg" role="group" aria-label="Status">'+seg+'</div><input class="campo" id="busca-banco" style="max-width:240px" placeholder="Buscar" value="'+esc(S.busca)+'" data-busca="banco" aria-label="Buscar no banco"></div>'+
-    '<div class="chips" role="group" aria-label="Filtrar por tipo de estudo">'+chips+'</div>'+corpo+'</section></div>';
+    '<section class="secao"><div class="secao-topo"><div class="seg" role="group" aria-label="Status">'+seg+'</div><div class="filtros"><label class="sel-tipo">'+selTipos('f-area',S.fArea,true,'Gerenciar tipos…')+'</label><input class="campo" id="busca-banco" placeholder="Buscar" value="'+esc(S.busca)+'" data-busca="banco" aria-label="Buscar no banco"></div></div>'+
+    corpo+'</section></div>';
 }
 
 /* ---------- Vista: Latim ---------- */
@@ -2054,9 +2184,9 @@ function vLatim(){
       (S.vocIdioma==='pt'
         ? '<form class="forma" data-form="vocab" style="padding:12px 14px"><div class="seg" role="group" aria-label="Idioma da palavra"><button type="button" data-act="voc-idioma" data-i="la" aria-pressed="false">Latim</button><button type="button" data-act="voc-idioma" data-i="pt" aria-pressed="true">Português</button></div><input type="hidden" name="idioma" value="pt"><div class="campos"><label class="largo">Palavra<input class="campo" name="latim" id="voc-palavra" data-voc-busca placeholder="ampulheta" autocomplete="off" required></label><label class="largo">Significado<textarea class="campo" name="pt" id="voc-sig" rows="3" placeholder="Digite a palavra acima e o significado aparece aqui sozinho" required></textarea></label></div><div class="voc-prev" id="voc-prev" aria-live="polite"></div><div class="acoes"><button class="btn btn-claro btn-p" type="submit">Adicionar palavra</button></div></form>'
         : '<form class="forma" data-form="vocab" style="padding:12px 14px"><div class="seg" role="group" aria-label="Idioma da palavra"><button type="button" data-act="voc-idioma" data-i="la" aria-pressed="true">Latim</button><button type="button" data-act="voc-idioma" data-i="pt" aria-pressed="false">Português</button></div><input type="hidden" name="idioma" value="la"><div class="campos"><label>Latim<input class="campo" name="latim" id="voc-lat" lang="la" placeholder="via, -ae f." autocomplete="off" required></label><label>Português<input class="campo" name="pt" id="voc-pt" placeholder="estrada, caminho" autocomplete="off" required></label><label>Capítulo<input class="campo num" name="cap" id="voc-cap" inputmode="numeric" value="'+L.atual+'"></label></div><div class="acoes"><button class="btn btn-claro btn-p" type="submit">Adicionar palavra</button></div></form>')+'</article></div>'+
-    '<section class="secao"><div class="secao-topo"><p class="rot">Palavras</p><input class="campo" id="busca-voc" style="max-width:240px" placeholder="Buscar palavra" value="'+esc(S.buscaVoc)+'" data-busca="voc" aria-label="Buscar palavra"></div>'+
-      '<div class="painel">'+(vocHtml||'<p class="vazio">'+(S.vocab.length?'Nenhuma palavra com essa busca.':'Nenhuma palavra ainda. Adicione as palavras novas de cada capítulo enquanto lê, como estão na margem do livro.')+'</p>')+'</div></section>'+
-    '<section class="secao"><p class="rot">Últimos estudos</p><div class="painel">'+(hist.length?hist.map(linhaSess).join(''):'<p class="vazio">Nenhum estudo registrado ainda.</p>')+'</div></section></div>';
+    '<section class="secao">'+secaoTg('voc','Palavras',S.vocab.length,'<input class="campo" id="busca-voc" style="max-width:240px" placeholder="Buscar palavra" value="'+esc(S.buscaVoc)+'" data-busca="voc" aria-label="Buscar palavra">')+
+      (recolhido('voc')?'':'<div class="painel">'+(vocHtml||'<p class="vazio">'+(S.vocab.length?'Nenhuma palavra com essa busca.':'Nenhuma palavra ainda. Adicione as palavras novas de cada capítulo enquanto lê, como estão na margem do livro.')+'</p>')+'</div>')+'</section>'+
+    '<section class="secao">'+secaoTg('estudos-latim','Últimos estudos',hist.length)+(recolhido('estudos-latim')?'':'<div class="painel">'+(hist.length?hist.map(linhaSess).join(''):'<p class="vazio">Nenhum estudo registrado ainda.</p>')+'</div>')+'</section></div>';
 }
 
 /* ---------- Vista: Violino ---------- */
@@ -2083,14 +2213,22 @@ function vViolino(){
     '<section class="secao"><p class="rot">Ferramentas</p>'+ferramentas()+'<p class="nota">A nota de referência soa contínua enquanto você toca: use com a afinação em melodia para comparar cada nota com a corda solta.</p></section>'+
     '<section class="secao"><div class="secao-topo"><p class="rot">Exercícios</p><div class="acoes"><button class="btn btn-claro btn-p" data-act="plano">Ajustar tempos</button><button class="btn btn-claro btn-p" data-act="novo-ex">Novo exercício</button><button class="btn btn-escuro btn-p" data-act="sessao" data-p="violino">Registrar treino</button></div></div>'+
       '<div class="painel">'+(linhas||'<p class="vazio">Nenhum exercício ainda. Cadastre os exercícios da sua rotina.</p>')+'</div></section>'+
-    '<section class="secao"><p class="rot">Últimos treinos</p><div class="painel">'+(hist.length?hist.map(linhaSess).join(''):'<p class="vazio">Nenhum treino registrado ainda.</p>')+'</div></section></div>';
+    '<section class="secao">'+secaoTg('treinos','Últimos treinos',hist.length)+(recolhido('treinos')?'':'<div class="painel">'+(hist.length?hist.map(linhaSess).join(''):'<p class="vazio">Nenhum treino registrado ainda.</p>')+'</div>')+'</section></div>';
 }
 function somarMinutosEx(){
   var t=0, f=document.querySelector('[data-exs-form]'), c=document.getElementById('s-min'); if(!f||!c) return;
   f.querySelectorAll('input[name=ex]:checked').forEach(function(x){ var i=f.querySelector('[name="min-'+x.value+'"]'); t+=numOu(i&&i.value)||0; });
   if(t>0) c.value=fmtMin(t);
 }
-document.addEventListener('change',function(ev){ if(ev.target.name==='ex') somarMinutosEx(); if(ev.target.tagName==='SELECT'&&ev.target.dataset.clsQ) clsQEditar(ev.target); if(ev.target.dataset.memIr&&ev.target.value!==''){ var pid=ev.target.dataset.memIr, ix=Number(ev.target.value), ref=MEMT[pid].unidades[ix].ref; mudarPeca(pid,function(p){ p.prox=ix; }); toast('Próximo trecho novo: '+ref); render(); } });
+document.addEventListener('change',function(ev){
+  var sl=ev.target.dataset&&ev.target.dataset.sel;
+  if(sl){ var v=ev.target.value;
+    if(v==='__tipos'){ S.modal={tipo:'areas'}; renderModal(); render(); return; }
+    if(sl==='area'){ S.area=v; lsSet('scr-area',v); var c=ev.target.parentNode.querySelector('.sel-cor'); if(c) c.style.setProperty('--t',area(v).cor); return; }
+    if(sl==='f-area') S.fArea=v; else if(sl==='f-arq-area') S.fArqArea=v;
+    render(); return; }
+  if(ev.target.dataset&&ev.target.dataset.clsEtapa!=null){ CLS.etapaF=ev.target.value; render(); return; }
+  if(ev.target.name==='ex') somarMinutosEx(); if(ev.target.tagName==='SELECT'&&ev.target.dataset.clsQ) clsQEditar(ev.target); if(ev.target.dataset.memIr&&ev.target.value!==''){ var pid=ev.target.dataset.memIr, ix=Number(ev.target.value), ref=MEMT[pid].unidades[ix].ref; mudarPeca(pid,function(p){ p.prox=ix; }); toast('Próximo trecho novo: '+ref); render(); } });
 function ordemSess(a,b){ return (b.data+(b.criado||'')).localeCompare(a.data+(a.criado||'')); }
 function linhaSess(s){
   var det='';
@@ -2277,7 +2415,7 @@ function vArquivos(){
   }).join('');
   return '<div class="pagina"><div><p class="rot">Arquivos</p><h2 class="h2">Sua <em>biblioteca</em></h2><p class="intro">PDFs, vídeos, áudios e imagens ficam guardados aqui e abrem dentro do Scriptorium, com notas ao lado. O app lembra a página onde você parou em cada PDF.</p></div>'+
     '<label class="zona-envio" id="zona-envio"><b>Escolha arquivos ou arraste para cá</b><small>PDF, vídeo MP4, áudio, imagem e texto abrem na tela. Outros formatos ficam para baixar.</small><input class="oculto-arq" type="file" multiple data-envio data-area="'+esc(S.fArqArea)+'"></label>'+
-    '<section class="secao"><div class="secao-topo"><div class="chips" role="group" aria-label="Filtrar por tipo de estudo">'+chipsFiltro('f-arq-area',S.fArqArea)+'</div><p class="nota">'+esc(esp)+'</p></div>'+
+    '<section class="secao"><div class="secao-topo"><label class="sel-tipo">'+selTipos('f-arq-area',S.fArqArea,true,'Gerenciar tipos…')+'</label><p class="nota">'+esc(esp)+'</p></div>'+
     '<div class="painel">'+(linhas||'<p class="vazio">'+(S.arqs.length>cls.length?'Nenhum arquivo desse tipo.':'<em>A biblioteca está vazia.</em> Comece pelo PDF de um livro ou pela apostila de um curso.')+'</p>')+'</div>'+(cls.length?'<p class="nota">Além destes, '+cls.length+' textos da educação clássica ('+fmtTam(cls.reduce(function(t,a){ return t+(Number(a.tam)||0); },0))+') estão guardados nas fichas das obras. <button class="link" data-act="ver" data-v="classica">Abrir o mapa</button></p>':'')+'</section></div>';
 }
 ['dragover','dragleave','drop'].forEach(function(t){ document.addEventListener(t,function(ev){
@@ -3051,7 +3189,7 @@ var SEMENTE_QUAESTIO={obj:[
 var SEMENTE_CITACOES=[
  {id:'cit-tomas',texto:'Pois a natureza não tem vista somente à geração da prole, mas também ao seu desenvolvimento e progresso até o perfeito estado de homem enquanto homem, isto é, até o estado de virtude.',autor:'Santo Tomás de Aquino',ref:'Suma Teológica, Suplemento, q. 41, a. 1 (tirado do Comentário às Sentenças, IV, d. 26, q. 1, a. 1)',status:'conferir',nota:'Pio XI cita esta passagem na Divini Illius Magistri. Conferir o texto latino original.',obra:'dim'},
  {id:'cit-codigo',texto:'Os pais são gravemente obrigados a cuidar, por todos os meios possíveis, da educação (que é religiosa e moral, que é física e civil) da prole e também a aproveitar o bem temporal da mesma.',autor:'Código de Direito Canônico de 1917',ref:'Cân. 1113, citado por Pio XI na Divini Illius Magistri (1929), logo depois da passagem de Santo Tomás',status:'conferir',nota:'A frase que circula junta este cânon com o trecho de Santo Tomás, como se fossem um texto só.',obra:'dim'}];
-var CLS={tab:'mapa',mapa:'perguntas',sel:null,arte:null,ia:{},iaEsp:{},iaErro:{}};
+var CLS={tab:'mapa',mapa:'quadro',etapaF:'',filaTudo:false,sel:null,arte:null,ia:{},iaEsp:{},iaErro:{}};
 /* ----- biblioteca: os textos de cada obra, guardados no servidor ----- */
 var LINGUA_CLS={pt:'Português',en:'Inglês',la:'Latim',grc:'Grego e inglês',it:'Italiano'};
 var BIB={estado:null,pedido:false,t:null};
@@ -3136,10 +3274,28 @@ function vClassica(){
 function legendaCls(){
   return '<div class="cls-legenda"><span><i class="cls-sw" style="--k:'+POS_CLS.favor[1]+'"></i>A favor</span><span><i class="cls-sw" style="--k:'+POS_CLS.contra[1]+'"></i>Contra</span><span><i class="cls-sw" style="--k:'+POS_CLS.contexto[1]+'"></i>Contexto</span><span class="sep"></span><span><i class="cls-st fila"></i>Na fila</span><span><i class="cls-st lendo"></i>Lendo</span><span><i class="cls-st lida"></i>Lida</span></div>';
 }
+/* Quadro: as obras em três colunas pela situação da leitura; a mais simples das visões. */
+function cartaoObraCls(o){
+  var n=fontesObra(o.id).length, p=POS_CLS[posObra(o)];
+  return '<button class="cls-card'+(CLS.sel===o.id?' sel':'')+'" data-act="cls-obra" data-id="'+o.id+'" data-sem-tr><span class="cls-card-autor">'+esc(o.autor)+' · '+esc(anoTxt(o))+'</span><b>'+esc(o.titulo)+'</b>'+
+    '<span class="cls-card-meta"><i class="pt" style="background:'+p[1]+'"></i>'+p[0]+(n?' · '+n+(n>1?' textos':' texto'):'')+(o.inicio?' · <em>começo sugerido</em>':'')+'</span></button>';
+}
+function quadroCls(){
+  var l=OBRAS_CLS.filter(function(o){ return !CLS.etapaF||o.etapa===CLS.etapaF; });
+  var ordem=function(a,b){ return (b.inicio?1:0)-(a.inicio?1:0) || a.ano-b.ano; };
+  var cols=[['lendo','Lendo','Marque uma obra como Lendo na ficha.'],['fila','Na fila',''],['lida','Lidas','Nenhuma obra lida ainda.']];
+  return '<div class="cls-quadro">'+cols.map(function(c){
+    var ws=l.filter(function(o){ return statusObra(o.id)===c[0]; }).sort(ordem), mais=c[0]==='fila'&&!CLS.filaTudo&&ws.length>10;
+    return '<section class="cls-qcol"><p class="cls-qcol-tit">'+c[1]+'<span class="secao-n">'+ws.length+'</span></p>'+
+      (ws.length?(mais?ws.slice(0,10):ws).map(cartaoObraCls).join(''):'<p class="nota cls-qvazio">'+c[2]+'</p>')+
+      (mais?'<button class="btn btn-claro btn-p cls-qmais" data-act="cls-fila-tudo">Ver as '+ws.length+' da fila</button>':'')+'</section>';
+  }).join('')+'</div>';
+}
 function abaMapaCls(){
-  var fm=[['perguntas','A questão'],['tempo','Linha do tempo'],['artes','As sete artes']];
-  return '<section class="secao"><div class="secao-topo"><div class="seg" role="group" aria-label="Formato do mapa">'+fm.map(function(f){ return '<button data-act="cls-mapa" data-m="'+f[0]+'" aria-pressed="'+(CLS.mapa===f[0])+'">'+f[1]+'</button>'; }).join('')+'</div>'+legendaCls()+'</div>'+
-    '<div class="painel cls-mapa" id="cls-mapa" data-sem-tr></div>'+(CLS.mapa==='artes'?'<div id="cls-arte-lista">'+listaArteCls()+'</div>':'')+'</section>'+(CLS.sel?fichaObraCls(CLS.sel):'<p class="nota cls-dica">Toque numa obra do mapa para abrir a ficha'+(CLS.mapa==='tempo'?' e ver quem a influenciou':'')+'.</p>');
+  var fm=[['quadro','Quadro'],['perguntas','A questão'],['tempo','Linha do tempo'],['artes','As sete artes']];
+  var etapas='<label class="sel-tipo"><select class="campo sel" data-cls-etapa aria-label="Etapa"><option value="">Todas as etapas</option>'+ETAPAS_CLS.map(function(e){ return '<option value="'+e[0]+'"'+(CLS.etapaF===e[0]?' selected':'')+'>'+e[1]+'</option>'; }).join('')+'</select></label>';
+  return '<section class="secao"><div class="secao-topo"><div class="seg" role="group" aria-label="Formato do mapa">'+fm.map(function(f){ return '<button data-act="cls-mapa" data-m="'+f[0]+'" aria-pressed="'+(CLS.mapa===f[0])+'">'+f[1]+'</button>'; }).join('')+'</div>'+(CLS.mapa==='quadro'?etapas:legendaCls())+'</div>'+
+    (CLS.mapa==='quadro'?quadroCls():'<div class="painel cls-mapa" id="cls-mapa" data-sem-tr></div>')+(CLS.mapa==='artes'?'<div id="cls-arte-lista">'+listaArteCls()+'</div>':'')+'</section>'+(CLS.sel?fichaObraCls(CLS.sel):'<p class="nota cls-dica">Toque numa obra do mapa para abrir a ficha'+(CLS.mapa==='tempo'?' e ver quem a influenciou':'')+'.</p>');
 }
 /* ----- desenho dos mapas (SVG, medido pela largura do quadro) ----- */
 var clsNoI=0;
@@ -3461,6 +3617,8 @@ document.addEventListener('click',function(ev){
     case 'dic-modo': if(DIC.modo!==el.dataset.m){ DIC.modo=el.dataset.m; DIC.msg=''; dicNum++; DIC.esperando=false; repintarBlocoDic(); } break;
     case 'cor-caderno': guardarCorrecaoNoCaderno(); break;
     case 'areas': S.modal={tipo:'areas'}; renderModal(); break;
+    case 'menu-tg': menuRecolhido(!document.getElementById('app').classList.contains('recolhido')); break;
+    case 'recolher': var rk=el.dataset.k; RECOLHIDO[rk]=!recolhido(rk); lsSet('scr-recolhido',JSON.stringify(RECOLHIDO)); render(); break;
     case 'area-apagar': apagarArea(el.dataset.id); break;
     case 'f-arq-area': S.fArqArea=el.dataset.a; render(); break;
     case 'editar-arq': S.modal={tipo:'arq',id:el.dataset.id}; renderModal(); break;
@@ -3468,6 +3626,7 @@ document.addEventListener('click',function(ev){
     case 'sala-arq': abrirSala({tipo:'arquivo',id:el.dataset.id}); break;
     case 'cls-aba': flushClsQ(); CLS.tab=el.dataset.a; render(); window.scrollTo(0,0); break;
     case 'cls-mapa': CLS.mapa=el.dataset.m; render(); break;
+    case 'cls-fila-tudo': CLS.filaTudo=true; render(); break;
     case 'cls-obra': if(CLS.sel!==el.dataset.id) CLS.fichaT0=Date.now(); CLS.sel=el.dataset.id; render(); var fch=document.getElementById('cls-ficha'); if(fch) fch.scrollIntoView({behavior:'smooth',block:'nearest'}); break;
     case 'cls-fechar': CLS.sel=null; render(); break;
     case 'cls-arte': CLS.arte=CLS.arte===el.dataset.a?null:el.dataset.a; render(); break;
@@ -3728,6 +3887,7 @@ function iniciarServidor(){
 
 /* ---------- Início ---------- */
 aplicarTema();
+if(lsGet('scr-menu')==='recolhido') menuRecolhido(true);
 aplicarIdioma();
 obsTr.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS_TR});
 render();
