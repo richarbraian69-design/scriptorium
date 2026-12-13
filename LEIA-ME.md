@@ -63,6 +63,12 @@ Node.js 20 ou mais novo: `npm install` e `npm start`, depois abra <http://localh
 O JARVIS acompanha os estudos direto pelo servidor, nas rotas `/api/jarvis/...`, sem abrir a tela.
 
 - A chave fica só no `.env` do JARVIS, como `SCRIPTORIUM_TOKEN`. No Railway vai apenas a impressão digital dela, na variável `JARVIS_TOKEN_SHA256` (SHA-256 em hex; no Mac: `printf %s "CHAVE" | shasum -a 256`). Sem a variável, as rotas não existem.
-- Ele lê o resumo (sequência de dias, minutos de latim e violino, capítulo, vocabulário a revisar, banco) e pode anotar um estudo feito ou pôr um item novo no banco. Não apaga nem altera nada.
-- O que ele anota aparece com "via: jarvis" e pode ser apagado pela tela.
+- Desde 13/12/2026 a porta faz tudo o que a tela faz com os estudos, nos mesmos registros:
+  - `GET /resumo` · `GET/POST /sessoes` · `PATCH/DELETE /sessoes/:id` (minutos, data, notas, prática, capítulo);
+  - `GET/POST /banco` · `GET/PATCH/DELETE /banco/:id` (título, link, área, tipo, prioridade, estado, notas, "esta semana", com as mesmas regras da tela: "esta semana" tira da fila; concluído ganha a data e sai da semana) · `POST /banco/revisao` (o "Revisei a fila");
+  - `GET/PATCH /latim` (capítulo atual; marcar ou desmarcar uma parte: Lectio I-III, Grammatica, Pensa A-C);
+  - `GET/POST /vocab` · `PATCH/DELETE /vocab/:id` · `POST /vocab/:id/revisao` (acertou sobe de caixa nos intervalos 1, 2, 4, 7, 15, 30 e 60 dias; errou volta para a primeira e fica para amanhã);
+  - `GET /violino` · `POST /violino/exercicios` · `PATCH/DELETE /violino/exercicios/:id` (id ou nome) · `PATCH /metas` (minutos por dia de latim e violino).
+- Cada mudança fica gravada com "por: jarvis" (e o que ele cria, com "via: jarvis"). Quem decide quando apagar é o JARVIS: só com a palavra-código do Richar, ou quando ele pede aquele item.
+- Fica só na tela: arquivos e leitor, dicionário e correção com o Claude, Eneida, Memória, Educação clássica, cronômetro, metrônomo, áreas e contas.
 - Para desligar, apague a variável `JARVIS_TOKEN_SHA256`.

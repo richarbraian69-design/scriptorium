@@ -639,7 +639,9 @@ app.post('/api/importar', exigir, exigirAdmin, rota((req, res) => {
 /* ---------- Porta do JARVIS: o assistente do Mac acompanha os estudos e anota sem abrir a tela ----------
  * Liga com a variável JARVIS_TOKEN_SHA256 no Railway: a impressão digital (SHA-256, em hex) da chave que
  * fica só no Mac do JARVIS. Sem ela, nada disto existe. Os números repetem os "Cálculos" da tela.
- * De propósito, não apaga nem altera nada: só lê, anota estudo feito e põe item novo no banco. */
+ * Desde 13/12/2026 faz tudo o que a tela faz com os estudos: sessões, banco, capítulo e partes do latim,
+ * vocabulário (com a revisão), exercícios e metas do violino. Mexe nos mesmos registros que a tela, e
+ * cada mudança fica gravada com por: 'jarvis'. Quem decide quando apagar é o lado do JARVIS (palavra-código). */
 const JARVIS_SHA = String(process.env.JARVIS_TOKEN_SHA256 || '').trim().toLowerCase();
 const JARVIS_HASH = /^[0-9a-f]{64}$/.test(JARVIS_SHA) ? Buffer.from(JARVIS_SHA, 'hex') : null;
 function exigirJarvis(req, res, next) {
@@ -692,7 +694,7 @@ jarvis.get('/banco', (req, res) => {
   const q = req.query, st = ['fila', 'estudando', 'concluido', 'arquivado'].includes(q.status) ? q.status : null, busca = normNome(q.busca || '');
   const l = estudos().banco.filter(b => (st ? b.status === st : b.status !== 'arquivado') && (!q.area || b.area === q.area) && (!busca || normNome((b.titulo || '') + ' ' + (b.link || '')).includes(busca)))
     .sort((a, b) => String(b.criado || '').localeCompare(String(a.criado || '')));
-  res.json({ total: l.length, itens: l.slice(0, 80).map(b => ({ titulo: b.titulo, link: b.link || '', area: b.area, tipo: b.tipo, prioridade: b.prioridade, status: b.status, semana: !!b.semana })) });
+  res.json({ total: l.length, itens: l.slice(0, 80).map(b => ({ id: b.id, titulo: b.titulo, link: b.link || '', area: b.area, tipo: b.tipo, prioridade: b.prioridade, status: b.status, semana: !!b.semana })) });
 });
 jarvis.post('/sessoes', rota((req, res) => {
   const b = req.body || {}, pratica = b.pratica, minutos = parseInt(b.minutos, 10), data = b.data ? String(b.data) : hojeNoFuso();
@@ -702,8 +704,8 @@ jarvis.post('/sessoes', rota((req, res) => {
   const s = { pratica, data, minutos, notas: String(b.notas || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 500), criado: new Date().toISOString(), via: 'jarvis' };
   if (pratica === 'latim') { s.cap = Math.max(1, Math.min(35, parseInt(b.cap, 10) || Number((docDe('estado/latim') || {}).atual) || 1)); s.partes = []; }
   else s.itens = [];
-  escrever(caminho('sessoes', novoId('j')), s, 'jarvis');
-  res.json({ ok: true, sessao: s });
+  const sid = novoId('j'); escrever(caminho('sessoes', sid), s, 'jarvis');
+  res.json({ ok: true, sessao: Object.assign({ id: sid }, s) });
 }));
 jarvis.post('/banco', rota((req, res) => {
   const b = req.body || {}, link = String(b.link || '').trim().slice(0, 500), titulo = String(b.titulo || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
@@ -712,8 +714,162 @@ jarvis.post('/banco', rota((req, res) => {
   const tipo = TIPOS.includes(b.tipo) ? b.tipo : /youtu\.?be|vimeo|instagram|tiktok/.test(link) ? 'video' : link ? 'artigo' : 'tema';
   const item = { titulo, link, area: areasValidas().includes(b.area) ? b.area : areaPadrao(), tipo, prioridade: ['alta', 'media', 'baixa'].includes(b.prioridade) ? b.prioridade : 'media',
     status: 'fila', notas: '', semana: false, criado: hojeNoFuso(), via: 'jarvis' };
-  escrever(caminho('banco', novoId('j')), item, 'jarvis');
-  res.json({ ok: true, item });
+  const bid = novoId('j'); escrever(caminho('banco', bid), item, 'jarvis');
+  res.json({ ok: true, item: Object.assign({ id: bid }, item) });
+}));
+/* ── Acesso total (13/12/2026): o mesmo que a tela faz, nos mesmos registros ── */
+const limpo = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+function dataOk(d) { d = String(d || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Erro('Data no formato AAAA-MM-DD.'); return d; }
+function docOuErro(col, id, oque) { const p = caminho(col, id); if (!db.docs[p]) throw new Erro(oque, 404); return { p, d: JSON.parse(JSON.stringify(db.docs[p].d)) }; }
+const comId = (d, id) => Object.assign({ id }, d);
+const PRATICAS = ['latim', 'violino', 'estudo', 'memoria'];
+jarvis.get('/sessoes', rota((req, res) => {
+  const q = req.query, de = q.de ? dataOk(q.de) : somaDias(hojeNoFuso(), -14), ate = q.ate ? dataOk(q.ate) : null;
+  const l = estudos().sess.filter(s => s.data >= de && (!ate || s.data <= ate) && (!q.pratica || s.pratica === q.pratica))
+    .sort((a, b) => (b.data + (b.criado || '')).localeCompare(a.data + (a.criado || '')));
+  res.json({ total: l.length, minutos: somaMin(l), sessoes: l.slice(0, 200).map(s => ({ id: s.id, data: s.data, pratica: s.pratica, minutos: s.minutos, notas: s.notas || '', cap: s.cap || null, titulo: s.titulo || '', via: s.via || '' })) });
+}));
+jarvis.patch('/sessoes/:id', rota((req, res) => {
+  const { p, d } = docOuErro('sessoes', req.params.id, 'Sessão não encontrada.'), b = req.body || {};
+  if (b.minutos !== undefined) { const m = parseInt(b.minutos, 10); if (!(m > 0 && m <= 600)) throw new Erro('Minutos entre 1 e 600.'); d.minutos = m; }
+  if (b.data !== undefined) d.data = dataOk(b.data);
+  if (b.notas !== undefined) d.notas = limpo(b.notas, 500);
+  if (b.pratica !== undefined) { if (!PRATICAS.includes(b.pratica)) throw new Erro('Prática: ' + PRATICAS.join(', ') + '.'); d.pratica = b.pratica; }
+  if (b.cap !== undefined && d.pratica === 'latim') d.cap = Math.max(1, Math.min(35, parseInt(b.cap, 10) || 1));
+  escrever(p, d, 'jarvis');
+  res.json({ ok: true, sessao: comId(d, req.params.id) });
+}));
+jarvis.delete('/sessoes/:id', rota((req, res) => {
+  const { p, d } = docOuErro('sessoes', req.params.id, 'Sessão não encontrada.');
+  escrever(p, null, 'jarvis');
+  res.json({ ok: true, apagada: comId(d, req.params.id) });
+}));
+jarvis.get('/banco/:id', rota((req, res) => res.json(comId(docOuErro('banco', req.params.id, 'Item não encontrado.').d, req.params.id))));
+jarvis.patch('/banco/:id', rota((req, res) => {
+  const { p, d } = docOuErro('banco', req.params.id, 'Item não encontrado.'), b = req.body || {};
+  if (b.titulo !== undefined) d.titulo = limpo(b.titulo, 200);
+  if (b.link !== undefined) { const l = String(b.link || '').trim().slice(0, 500); if (l && !/^https?:\/\//.test(l)) throw new Erro('O link precisa começar com http.'); d.link = l; }
+  if (!d.titulo && !d.link) throw new Erro('O item precisa de título ou link.');
+  if (b.area !== undefined) { if (!areasValidas().includes(b.area)) throw new Erro('Área: ' + areasValidas().join(', ') + '.'); d.area = b.area; }
+  if (b.tipo !== undefined) { if (!TIPOS.includes(b.tipo)) throw new Erro('Tipo: ' + TIPOS.join(', ') + '.'); d.tipo = b.tipo; }
+  if (b.prioridade !== undefined) { if (!['alta', 'media', 'baixa'].includes(b.prioridade)) throw new Erro('Prioridade: alta, media ou baixa.'); d.prioridade = b.prioridade; }
+  if (b.notas !== undefined) d.notas = String(b.notas || '').slice(0, 20000);
+  if (b.semana !== undefined) { d.semana = !!b.semana; if (d.semana && d.status === 'fila') d.status = 'estudando'; }   // como o botão "esta semana" da tela
+  if (b.status !== undefined) {
+    if (!['fila', 'estudando', 'concluido', 'arquivado'].includes(b.status)) throw new Erro('Estado: fila, estudando, concluido ou arquivado.');
+    d.status = b.status; if (d.status === 'concluido') { if (!d.concluido) d.concluido = hojeNoFuso(); d.semana = false; }
+  }
+  escrever(p, d, 'jarvis');
+  res.json({ ok: true, item: comId(d, req.params.id) });
+}));
+jarvis.delete('/banco/:id', rota((req, res) => {
+  const { p, d } = docOuErro('banco', req.params.id, 'Item não encontrado.');
+  escrever(p, null, 'jarvis');
+  res.json({ ok: true, apagado: comId(d, req.params.id) });
+}));
+// o botão "Revisei a fila" da tela
+jarvis.post('/banco/revisao', rota((req, res) => {
+  const g = Object.assign({ metaLatim: 5, metaViolino: 5 }, docDe('estado/geral') || {}); g.ultimaRevisao = hojeNoFuso();
+  escrever('estado/geral', g, 'jarvis');
+  res.json({ ok: true, ultimaRevisao: g.ultimaRevisao });
+}));
+/* latim: capítulo atual e as partes feitas de cada capítulo (Lectio I-III, Grammatica, Pensa A-C) */
+function respostaLatim() {
+  const L = docDe('estado/latim') || { atual: 1, feitos: {} }, cap = Math.max(1, Math.min(35, Number(L.atual) || 1));
+  const caps = []; for (let c = 1; c <= 35; c++) { const f = (L.feitos || {})[String(c)] || {}, n = PARTES.filter(x => f[x[0]]).length; if (n || c === cap) caps.push({ capitulo: c, nome: CAPS[c - 1], feitas: PARTES.filter(x => f[x[0]]).map(x => x[0]), faltam: PARTES.filter(x => !f[x[0]]).map(x => x[0]) }); }
+  return { capitulo: cap, nome: CAPS[cap - 1], partes: PARTES.map(x => ({ id: x[0], nome: x[1] })), capitulos: caps };
+}
+jarvis.get('/latim', (req, res) => res.json(respostaLatim()));
+jarvis.patch('/latim', rota((req, res) => {
+  const b = req.body || {}, L = Object.assign({ atual: 1, feitos: {} }, JSON.parse(JSON.stringify(docDe('estado/latim') || {})));
+  L.feitos = L.feitos || {};
+  if (b.capitulo !== undefined) { const c = parseInt(b.capitulo, 10); if (!(c >= 1 && c <= 35)) throw new Erro('Capítulo entre 1 e 35.'); L.atual = c; }
+  if (b.parte !== undefined) {
+    if (!PARTES.some(x => x[0] === b.parte)) throw new Erro('Parte: ' + PARTES.map(x => x[0]).join(', ') + '.');
+    const c = String(parseInt(b.cap, 10) || L.atual); if (!(Number(c) >= 1 && Number(c) <= 35)) throw new Erro('Capítulo entre 1 e 35.');
+    L.feitos[c] = L.feitos[c] || {}; L.feitos[c][b.parte] = b.feita !== false;
+  }
+  if (b.capitulo === undefined && b.parte === undefined) throw new Erro('Mande capitulo, ou parte (com cap e feita).');
+  escrever('estado/latim', L, 'jarvis');
+  res.json(respostaLatim());
+}));
+/* vocabulário: as caixas e os intervalos da revisão da tela (acertou sobe de caixa; errou volta e fica para amanhã) */
+const INTERVALOS = [1, 2, 4, 7, 15, 30, 60];
+const vocResumo = v => ({ id: v.id, latim: v.latim, pt: v.pt, idioma: v.idioma || 'la', cap: v.cap, caixa: v.caixa || 0, proxima: v.proxima || null, revisado: v.revisado || null });
+jarvis.get('/vocab', rota((req, res) => {
+  const q = req.query, hoje = hojeNoFuso(), busca = normNome(q.busca || '');
+  let l = estudos().vocab;
+  if (q.vencidas === '1') l = l.filter(v => (v.proxima || hoje) <= hoje);
+  if (q.cap) l = l.filter(v => String(v.cap) === String(q.cap));
+  if (busca) l = l.filter(v => normNome(v.latim + ' ' + v.pt).includes(busca));
+  l.sort((a, b) => String(a.latim).localeCompare(String(b.latim)));
+  res.json({ hoje, total: l.length, paraRevisar: estudos().vocab.filter(v => (v.proxima || hoje) <= hoje).length, palavras: l.slice(0, 300).map(vocResumo) });
+}));
+jarvis.post('/vocab', rota((req, res) => {
+  const b = req.body || {}, pt = b.idioma === 'pt', hoje = hojeNoFuso();
+  const v = { latim: limpo(b.latim, 200), pt: limpo(b.pt, 500), cap: pt ? -1 : Math.max(1, Math.min(35, parseInt(b.cap, 10) || Number((docDe('estado/latim') || {}).atual) || 1)), caixa: 0, proxima: hoje, criado: hoje, via: 'jarvis' };
+  if (pt) v.idioma = 'pt';
+  if (!v.latim || !v.pt) throw new Erro('A palavra precisa do termo (latim) e do significado (pt).');
+  const id = novoId('j'); escrever(caminho('vocab', id), v, 'jarvis');
+  res.json({ ok: true, palavra: vocResumo(comId(v, id)) });
+}));
+jarvis.patch('/vocab/:id', rota((req, res) => {
+  const { p, d } = docOuErro('vocab', req.params.id, 'Palavra não encontrada.'), b = req.body || {};
+  if (b.latim !== undefined) d.latim = limpo(b.latim, 200);
+  if (b.pt !== undefined) d.pt = limpo(b.pt, 500);
+  if (!d.latim || !d.pt) throw new Erro('A palavra precisa do termo e do significado.');
+  if (b.cap !== undefined && d.idioma !== 'pt') d.cap = Math.max(1, Math.min(35, parseInt(b.cap, 10) || 1));
+  escrever(p, d, 'jarvis');
+  res.json({ ok: true, palavra: vocResumo(comId(d, req.params.id)) });
+}));
+jarvis.post('/vocab/:id/revisao', rota((req, res) => {
+  const { p, d } = docOuErro('vocab', req.params.id, 'Palavra não encontrada.'), hoje = hojeNoFuso(), ok = !!(req.body || {}).acertou;
+  if (ok) { d.caixa = Math.min(6, (d.caixa || 0) + 1); d.proxima = somaDias(hoje, INTERVALOS[d.caixa]); }
+  else { d.caixa = 0; d.proxima = somaDias(hoje, 1); }
+  d.revisado = hoje;
+  escrever(p, d, 'jarvis');
+  res.json({ ok: true, palavra: vocResumo(comId(d, req.params.id)) });
+}));
+jarvis.delete('/vocab/:id', rota((req, res) => {
+  const { p, d } = docOuErro('vocab', req.params.id, 'Palavra não encontrada.');
+  escrever(p, null, 'jarvis');
+  res.json({ ok: true, apagada: vocResumo(comId(d, req.params.id)) });
+}));
+/* violino: exercícios (nome, foco, BPM meta, minutos do plano, ativo) e metas do dia */
+const exResumo = x => ({ id: x.id, nome: x.nome, foco: x.foco || '', bpmMeta: x.bpmMeta || null, minutos: x.minutos == null ? null : x.minutos, ativo: x.ativo !== false });
+const vioAtual = () => { const V = JSON.parse(JSON.stringify(docDe('estado/violino') || { exercicios: [] })); V.exercicios = V.exercicios || []; return V; };
+function camposEx(e, b) {
+  if (b.nome !== undefined) { e.nome = limpo(b.nome, 120); if (!e.nome) throw new Erro('O exercício precisa de nome.'); }
+  if (b.foco !== undefined) e.foco = limpo(b.foco, 300);
+  if (b.bpmMeta !== undefined) e.bpmMeta = parseInt(b.bpmMeta, 10) || null;
+  if (b.minutos !== undefined) e.minutos = Math.max(0, Math.min(240, Number(b.minutos) || 0));
+  if (b.ativo !== undefined) e.ativo = !!b.ativo;
+}
+jarvis.get('/violino', (req, res) => { const g = docDe('estado/geral') || {}; res.json({ metaDia: Number(g.metaViolino) || 5, exercicios: vioAtual().exercicios.map(exResumo) }); });
+jarvis.post('/violino/exercicios', rota((req, res) => {
+  const V = vioAtual(), e = { id: novoId('j'), nome: '', foco: '', bpmMeta: null, ativo: true };
+  camposEx(e, Object.assign({ nome: '' }, req.body || {}));
+  V.exercicios.push(e); escrever('estado/violino', V, 'jarvis');
+  res.json({ ok: true, exercicio: exResumo(e) });
+}));
+function acharEx(V, id) { const e = V.exercicios.find(x => x.id === id || normNome(x.nome) === normNome(id)); if (!e) throw new Erro('Exercício não encontrado.', 404); return e; }
+jarvis.patch('/violino/exercicios/:id', rota((req, res) => {
+  const V = vioAtual(), e = acharEx(V, req.params.id); camposEx(e, req.body || {});
+  escrever('estado/violino', V, 'jarvis');
+  res.json({ ok: true, exercicio: exResumo(e) });
+}));
+jarvis.delete('/violino/exercicios/:id', rota((req, res) => {
+  const V = vioAtual(), e = acharEx(V, req.params.id); V.exercicios = V.exercicios.filter(x => x !== e);
+  escrever('estado/violino', V, 'jarvis');
+  res.json({ ok: true, apagado: exResumo(e) });
+}));
+jarvis.patch('/metas', rota((req, res) => {
+  const b = req.body || {}, g = Object.assign({ metaLatim: 5, metaViolino: 5 }, JSON.parse(JSON.stringify(docDe('estado/geral') || {})));
+  const ok = v => { const n = Number(v); if (!(n >= 0 && n <= 600)) throw new Erro('Meta em minutos, de 0 a 600.'); return n; };
+  if (b.latim !== undefined) g.metaLatim = ok(b.latim);
+  if (b.violino !== undefined) g.metaViolino = ok(b.violino);
+  escrever('estado/geral', g, 'jarvis');
+  res.json({ ok: true, metaLatim: g.metaLatim, metaViolino: g.metaViolino, areas: areasValidas() });
 }));
 app.use('/api/jarvis', jarvis);
 
