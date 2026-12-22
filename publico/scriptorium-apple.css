@@ -1,0 +1,296 @@
+/* =====================================================================
+   Scriptorium · visual Apple (dez/2026)
+   Vem DEPOIS do CSS do app e só muda a aparência: nenhuma classe, id ou
+   comportamento novo. Base: apple.css (tokens e componentes, numa camada
+   baixa) e ~/Projetos/sistema-apple/LEIA-ME.md. Mesmo padrão do Ora.
+   Cor de destaque do Scriptorium: laranja. Claro e escuro seguem o sistema.
+   Latim e textos longos numa serifa de livro (como no app Livros).
+   ===================================================================== */
+
+/* ---------- 0. Nomes do apple.css que o app também usa (.nav, .lateral, .campo, .folha, .seta):
+   o que o apple.css põe e o app não pede volta ao normal (seletor sem peso) ---------- */
+:where(.nav){position:static;z-index:auto;height:auto;padding:0;justify-content:normal}
+:where(.lateral){width:auto;margin:0;border-radius:0}
+:where(.campo){display:block;height:auto;gap:normal}
+:where(.seta):after{content:none}
+:where(.folha){position:static;left:auto;right:auto;bottom:auto;transform:none;transition:none;z-index:auto;max-height:none}
+
+/* ---------- 1. Tokens: os nomes do app apontam para as cores do sistema ---------- */
+:root:root:root:root{
+  color-scheme:light dark;
+  --destaque:#FF8D28; --laranja:#FF8D28;
+  --fundo:#F2F2F7; --bg:#F2F2F7; --ilha:transparent;
+  --fundo-agrupado:#F2F2F7; --fundo-agrupado-2:#FFFFFF; --fundo-agrupado-3:#F2F2F7;
+  --painel:#FFFFFF; --painel-2:#F2F2F7; --painel-solido:#FFFFFF;
+  --sup:rgba(118,118,128,.12); --sup-2:rgba(120,120,128,.2);
+  --linha:rgba(60,60,67,.18); --borda:rgba(60,60,67,.12); --borda-2:rgba(60,60,67,.14); --borda-rd:rgba(60,60,67,.18);
+  --separador:rgba(60,60,67,.29); --trilho:rgba(120,120,128,.2);
+  --texto:#000; --tx:#000; --tx2:#6C6C70; --tx3:#7C7C80; --texto-2:#6C6C70;
+  --forte:#000; --forte-tx:#FFF;
+  --btn:#FF8D28; --btn-tx:#FFF;
+  --bloco:rgba(118,118,128,.12); --bloco-h:rgba(118,118,128,.2); --bloco-tx:#000;
+  --ac:#FF8D28; --ac-tx:#B35400; --ac-suave:rgba(255,141,40,.16); --ac-sobre:#FFF;
+  --rubro:#D9381E; --rubro-bg:rgba(255,56,60,.12);
+  --alerta:#E0262A; --ok:#248A3D; --ok-bg:rgba(52,199,89,.14); --aviso:#B35400; --aviso-bg:rgba(255,141,40,.16);
+  --banner:#FFFFFF; --banner-tx:#000; --banner-tx2:#6C6C70;
+  --iso-top:#E5E5EA; --iso-esq:#D1D1D6; --iso-dir:#C7C7CC; --iso-linha:#8E8E93; --iso-fant:#C7C7CC; --iso-chao:#F2F2F7;
+  --lv-latim:#FF8D28; --lv-violino:#AC7F5E; --lv-ambos:#6155F5; --lv-estudo:#8E8E93; --chama:#FF8D28;
+  --sombra:0 24px 70px rgba(0,0,0,.18); --sombra-ilha:0 10px 34px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);
+  --anel:0 0 0 2px var(--fundo),0 0 0 4px #FF8D28; --anel-ilha:0 0 0 2px var(--fundo),0 0 0 4px #FF8D28;
+  --vidro:rgba(255,255,255,.66); --vidro-borda:rgba(255,255,255,.7);
+  --vidro-brilho:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(0,0,0,.04);
+  --vidro-sombra:0 8px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08);
+  --desfoque:blur(24px) saturate(180%);
+  --material:rgba(242,242,247,.82);
+  --seg-sel:#FFFFFF;
+  --folha:#F2F2F7; --folha-campo:#FFFFFF;
+  /* letras: fonte do sistema; livro em serifa (Livros usa Iowan / New York) */
+  --f-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --f-serif:"Iowan Old Style","Palatino Linotype",Palatino,ui-serif,"New York",Georgia,serif;
+  --f-livro:"Iowan Old Style","Palatino Linotype",Palatino,ui-serif,"New York",Georgia,serif;
+  --r-cartao:22px; --r-tela:28px; --r-lg:20px; --r-md:12px; --r-sm:8px; --r-pill:999px;
+  --mola:cubic-bezier(.2,.9,.25,1.12); --suave:cubic-bezier(.2,.8,.2,1);
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root:root:root:root{--mola:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001 85.9%,1)}
+}
+@media (prefers-color-scheme:dark){
+  :root:root:root:root{
+    --destaque:#FF9230; --laranja:#FF9230;
+    --fundo:#000; --bg:#000;
+    --fundo-agrupado:#000; --fundo-agrupado-2:#1C1C1E; --fundo-agrupado-3:#2C2C2E;
+    --painel:#1C1C1E; --painel-2:#2C2C2E; --painel-solido:#1C1C1E;
+    --sup:rgba(118,118,128,.24); --sup-2:rgba(120,120,128,.34);
+    --linha:rgba(84,84,88,.5); --borda:rgba(84,84,88,.35); --borda-2:rgba(84,84,88,.45); --borda-rd:rgba(84,84,88,.5);
+    --separador:rgba(84,84,88,.6); --trilho:rgba(120,120,128,.36);
+    --texto:#FFF; --tx:#FFF; --tx2:#AEAEB2; --tx3:#98989D; --texto-2:#AEAEB2;
+    --forte:#FFF; --forte-tx:#000;
+    --btn:#FF9230;
+    --bloco:rgba(118,118,128,.24); --bloco-h:rgba(118,118,128,.34); --bloco-tx:#FFF;
+    --ac:#FF9230; --ac-tx:#FFB25E; --ac-suave:rgba(255,146,48,.2);
+    --rubro:#FF6961; --rubro-bg:rgba(255,66,69,.18);
+    --alerta:#FF5A5D; --ok:#30D158; --ok-bg:rgba(48,209,88,.16); --aviso:#FFB25E; --aviso-bg:rgba(255,146,48,.18);
+    --banner:#1C1C1E; --banner-tx:#FFF; --banner-tx2:#AEAEB2;
+    --iso-top:#3A3A3C; --iso-esq:#2C2C2E; --iso-dir:#1F1F21; --iso-linha:#8E8E93; --iso-fant:#48484A; --iso-chao:#161618;
+    --lv-latim:#FF9230; --lv-violino:#B78A66; --lv-ambos:#6D7CFF; --lv-estudo:#636366;
+    --sombra:0 24px 70px rgba(0,0,0,.7); --sombra-ilha:0 10px 34px rgba(0,0,0,.55);
+    --anel:0 0 0 2px var(--fundo),0 0 0 4px #FF9230; --anel-ilha:0 0 0 2px var(--fundo),0 0 0 4px #FF9230;
+    --vidro:rgba(40,40,44,.6); --vidro-borda:rgba(255,255,255,.14);
+    --vidro-brilho:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.3);
+    --vidro-sombra:0 8px 30px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);
+    --material:rgba(28,28,30,.82);
+    --seg-sel:#636366;
+    --folha:#1C1C1E; --folha-campo:#2C2C2E;
+  }
+}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce){
+  :root:root:root:root{--vidro:var(--fundo-agrupado-2);--material:var(--fundo-agrupado-2);--desfoque:none;--tx2:var(--tx);--tx3:var(--tx)}
+}
+
+/* ---------- 2. Base ---------- */
+html body{background:var(--fundo);color:var(--tx);font-family:var(--f-ui);font-size:15px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body .app,html body .sala,html body .entrada{background:var(--fundo);box-shadow:none}
+html :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+::selection{background:var(--ac-suave)}
+
+/* ---------- 3. Barra lateral (Mac/iPad): vidro flutuando, ícone + nome ---------- */
+@media (min-width:861px){
+  html body .app{grid-template-columns:236px minmax(0,1fr);column-gap:0;padding-right:0}
+  html body .lateral{position:sticky;top:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);margin:8px 0 8px 8px;padding:12px 10px;gap:6px;align-items:stretch;
+    background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);
+    box-shadow:var(--vidro-brilho),var(--vidro-sombra);border-radius:var(--r-cartao)}
+  html body .menu-tg{width:32px;height:32px;border-radius:var(--r-pill);background:transparent;box-shadow:none;color:var(--ac)}
+  html body .menu-tg:hover{background:var(--sup)}
+  html body .marca{display:none}
+  html body .nav{align-items:stretch;gap:2px}
+  html body .nav button,html body .nav button:hover,html body .nav button[aria-current="true"],html body .nav button[aria-current="true"]:hover,
+  html body #config-btn,html body #config-btn:hover{width:100%;height:auto;min-height:34px;flex-direction:row;justify-content:flex-start;gap:10px;padding:5px 10px;border-radius:var(--r-sm);
+    background:transparent;font-size:14px;font-weight:400;color:var(--tx);transform:none}
+  html body .nav button:hover,html body #config-btn:hover{background:var(--sup)}
+  html body .nav button[aria-current="true"],html body .nav button[aria-current="true"]:hover{background:var(--sup-2);font-weight:600}
+  html body .nav button > span:not(.qtd){max-width:none}
+  html body .nav .qtd,html body .nav button[aria-current="true"] .qtd{position:static;margin-left:auto;background:transparent;box-shadow:none;color:var(--tx2);font-size:13px;font-weight:400}
+  html body .nav-rotulo{display:block;width:auto;height:auto;margin:12px 0 2px;padding:0 10px;background:none;font-size:11px;line-height:14px;font-weight:600;color:var(--tx2);overflow:visible}
+  html body .lateral-pe{align-items:stretch}
+  html body .lateral-pe::before{display:none}
+  html body .lateral-pe p{display:block;padding:0 10px;font-family:var(--f-livro);font-size:12.5px;line-height:1.4;color:var(--tx2)}
+  html body .lateral-pe p em{font-family:var(--f-livro);font-style:italic;font-size:1em;color:var(--tx2)}
+  html body .app.recolhido{grid-template-columns:64px minmax(0,1fr)}
+  html body .app.recolhido .lateral{align-items:center;height:auto;align-self:start;padding:8px}
+  html body .config-pop{left:10px;right:auto;bottom:52px}
+}
+html body .nav button > svg,html body #config-btn > svg{width:20px;height:20px;padding:0;border-radius:0;background:transparent!important;box-shadow:none!important;color:var(--ac);stroke-width:1.8;flex:none}
+html body .nav button:hover > svg{transform:none}
+html body .nav .qtd.rubro{background:var(--vermelho);color:#fff}
+html body .nav button.rodando > svg{color:var(--ac);animation:none}
+html body .nav button.rodando{color:var(--ac)}
+html body .nav button.rodando::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac);flex:none;animation:pulso-ap 1.6s ease-in-out infinite}
+@keyframes pulso-ap{50%{opacity:.35}}
+html body #config-btn span{position:static;width:auto;height:auto;clip:auto}
+
+/* ---------- 4. Área principal: fundo agrupado, título grande ---------- */
+html body .principal{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:22px clamp(16px,3vw,40px) 96px;min-height:0}
+html body .topo{margin:0 0 22px;align-items:flex-end}
+html body .topo-tit{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.012em;color:var(--tx)}
+html body .lit{font-size:15px;color:var(--tx2)}
+html body .lit i{border-radius:50%}
+
+/* ---------- 5. Botões: pílulas; laranja cheio só na ação principal ---------- */
+html body .btn{border-radius:var(--r-pill);border:0;font-weight:600;font-size:15px;min-height:34px;padding:6px 16px;box-shadow:none;transition:transform .2s var(--mola),filter .2s,background .2s}
+html body .btn:active{transform:scale(.96);filter:brightness(.92)}
+html body .btn-p{min-height:30px;padding:4px 14px;font-size:13px}
+html body .btn-ac,html body .btn-ac:hover{background:var(--ac);color:#fff;font-weight:600}
+html body .btn-ac:hover{filter:brightness(1.06)}
+html body .btn-escuro,html body .btn.on{background:var(--ac);color:#fff}
+html body .btn-escuro:hover{background:var(--ac);filter:brightness(1.06)}
+html body .btn-claro,html body .banner .btn{background:var(--sup);border:0;color:var(--ac-tx)}
+html body .btn-claro:hover,html body .banner .btn:hover{background:var(--sup-2)}
+html body .icone-btn{border-radius:var(--r-pill);color:var(--tx2)}
+html body .icone-btn:hover{background:var(--sup);color:var(--ac-tx)}
+html body .link{color:var(--ac-tx);text-decoration:none}
+html body .link:hover{text-decoration:underline}
+html body .estrela.on{color:var(--ac)}
+
+/* chips e controle segmentado */
+html body .chip,html body label.chip{border:0;border-radius:var(--r-pill);background:var(--sup);color:var(--tx);font-size:13px;font-weight:500}
+html body .chip:hover{background:var(--sup-2)}
+html body .chip[aria-pressed="true"],html body label.chip:has(input:checked){background:var(--ac);color:#fff;border-color:var(--ac)}
+html body .chip.novo{border:1px dashed var(--tx3);background:transparent;color:var(--tx2)}
+html body .seg{display:inline-flex;background:var(--sup);border:0;border-radius:var(--r-pill);padding:2px;gap:0}
+html body .seg button{background:transparent;border:0;border-radius:var(--r-pill);color:var(--tx);font-size:13px;font-weight:500;padding:4px 14px}
+html body .seg button:hover{background:transparent}
+html body .seg button[aria-pressed="true"]{background:var(--seg-sel);color:var(--tx);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+html body .seg button[aria-pressed="true"] small{color:var(--tx2)}
+html body .cls-abas button[aria-pressed="true"],html body .sala-abas button[aria-pressed="true"]{color:var(--ac-tx)}
+
+/* ---------- 6. Cartões e listas agrupadas (cantos de 20, separador fino recuado) ---------- */
+html body .painel,html body .pratica,html body .lado,html body .sala-bloco,html body .cls-ficha,html body .cls-qcol,html body .banner,html body .faixa,
+html body .captura,html body .ferr,html body .forma,html body .cron,html body .cls-conc,html body .sala-visor{background:var(--painel);border:0;border-radius:var(--r-lg);box-shadow:none}
+html body .cartao{background:var(--painel);border:0;border-radius:var(--r-lg)}
+html body .cls-card,html body .est-arte,html body .cor-item,html body .ene-det,html body .it-tipo{background:var(--painel-2);border:0;box-shadow:none}
+html body .cls-card:hover{background:var(--sup-2)}
+html body .cls-card.sel{box-shadow:0 0 0 2px var(--ac)}
+html body .painel > .it + .it::before,html body .painel > .ex + .ex::before,html body .painel > .ss + .ss::before,html body .painel > .voc + .voc::before{background:var(--separador);opacity:1;height:.5px}
+html body .it,html body .ex,html body .ss,html body .voc{min-height:44px}
+html body .it:hover{background:var(--sup)}
+html body .rot,html body .secao .rot,html body .secao-topo .rot,html body .secao-tg{font-size:20px;line-height:25px;font-weight:600;color:var(--tx);letter-spacing:-.02em}
+html body .secao-tg .seta,html body .secao-n{background:var(--sup);box-shadow:none;border-radius:var(--r-pill)}
+html body .grupo-rot,html body .num small,html body .mem-rot,html body .sala-bloco h4,html body .cls-rot-h,html body .ene-num,html body .ch,html body .mem-ref{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--tx2)}
+html body .pill{border-radius:var(--r-pill)}
+html body .pill.ok{background:var(--ok-bg);color:var(--ok)}
+html body .tag{border-radius:var(--r-pill);background:var(--sup);color:var(--tx2);font-weight:500}
+html body .tag::before,html body .ponto{border-radius:50%}
+html body .circ{border-radius:50%;border:1.5px solid var(--tx3)}
+html body .ck.on .circ{background:var(--ac);border-color:var(--ac);color:#fff}
+html body .ck:hover .circ{border-color:var(--ac)}
+
+/* medidores e marcas de feito: laranja */
+html body .barra i,html body .barra.rubro i,html body .banner-prog i{background:var(--ac)}
+html body .anel-dia .feito{stroke:var(--ac)}
+html body .caixas i.on{background:var(--ac)}
+html body .spark circle{fill:var(--ac)}
+html body .cap{background:var(--painel);border:0;border-radius:12px}
+html body .cap.feito{background:var(--painel);color:var(--tx)}
+html body .cap.feito b{color:var(--tx)}
+html body .cap.atual{box-shadow:inset 0 0 0 2px var(--ac);color:var(--ac-tx)}
+html body .cap-grande b{color:var(--ac)}
+html body .cls-centro ellipse{fill:var(--ac);stroke:var(--ac)}
+html body .cls-centro .q,html body .cls-centro .la{fill:#fff}
+html body .cls-q{background:var(--ac);color:#fff}
+html body .cls-q small{color:rgba(255,255,255,.85)}
+html body .cls-st.lida{background:var(--ac);border-color:var(--ac)}
+html body .cls-st.lendo{background:linear-gradient(90deg,var(--ac) 50%,transparent 50%);border-color:var(--ac)}
+
+/* ---------- 7. Campos ---------- */
+html body .campo,html body input.campo,html body select.campo,html body textarea.campo{background:var(--sup);border:0;border-radius:var(--r-md);color:var(--tx);box-shadow:none}
+html body .campo:focus{outline:2px solid var(--ac);outline-offset:0;background:var(--painel);box-shadow:none}
+html body .campo::placeholder{color:var(--tx3)}
+html body select.campo.sel{background-color:var(--sup)}
+html body select.campo option,html body .config-pop select option{background:var(--painel);color:var(--tx)}
+html body .marcar input,html body input[type=checkbox],html body input[type=radio]{accent-color:var(--ac)}
+html body label,html body .rotulo{color:var(--tx2)}
+html body .zona-envio{border-radius:var(--r-lg)}
+html body .zona-envio:hover,html body .zona-envio.sobre{border-color:var(--ac);color:var(--ac-tx)}
+
+/* ---------- 8. Menus, folhas e avisos ---------- */
+html body .config-pop,html body .envios,html body .leitor-sum{background:var(--material);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);border-radius:var(--r-cartao);box-shadow:var(--sombra-ilha)}
+html body .config-pop > button:hover,html body .config-pop .idioma-sel:hover,html body .leitor-sum button:hover{background:var(--sup)}
+html body .veu{background:rgba(0,0,0,.35)}
+html body .folha{background:var(--folha);border:0;border-radius:var(--r-tela);box-shadow:var(--sombra);padding:20px 20px 24px;animation:folha-entra .45s var(--mola) both}
+@keyframes folha-entra{from{transform:translateY(24px) scale(.98);opacity:0}}
+html body .folha-topo h3{font-size:20px;font-weight:700}
+html body .folha .campo{background:var(--folha-campo)}
+html body .toast{background:var(--material);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);color:var(--tx);border:.5px solid var(--vidro-borda);border-radius:var(--r-pill);box-shadow:var(--vidro-sombra)}
+
+/* Sala de estudo: barra de cima em vidro */
+html body .sala-topo{background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);border-radius:var(--r-pill);box-shadow:var(--vidro-brilho),var(--vidro-sombra);margin:8px 12px 0;padding:6px 8px}
+html body .sala-topo .icone-btn{background:transparent;border:0;border-radius:var(--r-pill);color:var(--ac)}
+html body .sala-topo .icone-btn:hover{background:var(--sup)}
+html body .sala-area iframe.leitura{background:#fff}
+
+/* Entrada (login) */
+html body .ent-centro{background:var(--painel);border:0;border-radius:var(--r-tela);box-shadow:none}
+html body .ent-marca{font-family:var(--f-livro);font-weight:600;font-size:34px;letter-spacing:0}
+
+/* ---------- 9. Latim e textos longos: serifa de livro ---------- */
+html body [lang="la"],html body .banner blockquote,html body .cit-la blockquote,html body .cls-cit blockquote,
+html body .pal b,html body .flash .lat,html body .voc b,html body .mem-texto,html body .dic-termo,html body .dic-trad,html body .ene-trad,
+html body .ene-cartao b,html body .lateral-pe em{font-family:var(--f-livro)}
+html body .banner blockquote,html body .cit-la blockquote{font-size:19px;line-height:1.45;font-weight:400;font-style:italic;letter-spacing:0}
+html body .pal b{font-weight:400;font-size:clamp(1.45rem,2.4vw,1.9rem);background:var(--sup)}
+html body .mem-texto{font-size:21px;line-height:1.6;font-weight:400;letter-spacing:0}
+html body .voc b{font-size:16px;font-weight:500;font-style:italic;letter-spacing:0}
+html body .flash .lat{font-weight:400}
+html body .ene-verso.lendo .pal b{background:var(--ac-suave);color:var(--ac-tx)}
+
+/* ---------- 10. Celular: barra de abas flutuante em vidro ---------- */
+@media (max-width:860px){
+  html body .app{grid-template-columns:minmax(0,1fr);padding:0 0 calc(96px + env(safe-area-inset-bottom,0px))}
+  html body .principal{padding:14px 16px 24px}
+  html body .topo-tit{font-size:34px}
+  html body .lateral{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));top:auto;z-index:20;height:auto;
+    flex-direction:row;align-items:center;justify-content:space-between;gap:0;padding:4px;overflow:visible;
+    background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);border-top:.5px solid var(--vidro-borda);
+    box-shadow:var(--vidro-brilho),var(--vidro-sombra);border-radius:var(--r-pill)}
+  html body .nav{flex:1;flex-direction:row;justify-content:space-between;gap:0}
+  html body .nav-rotulo{display:none}
+  html body .nav button,html body .nav button:hover,html body .nav button[aria-current="true"],html body .nav button[aria-current="true"]:hover,
+  html body #config-btn,html body #config-btn:hover{flex:1 1 0;width:auto;min-width:0;height:52px;flex-direction:column;justify-content:center;gap:2px;padding:4px 0 3px;border-radius:var(--r-pill);
+    background:transparent;color:var(--tx);font-size:10px;line-height:12px;font-weight:600;box-shadow:none}
+  html body .nav button[aria-current="true"],html body .nav button[aria-current="true"]:hover{background:var(--sup);color:var(--ac-tx)}
+  html body .nav button > svg,html body #config-btn > svg{width:22px;height:22px;color:inherit}
+  html body .nav button[aria-current="true"] > svg{color:var(--ac)}
+  html body .nav button > span:not(.qtd){max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  html body .nav .qtd,html body .nav button[aria-current="true"] .qtd{position:absolute;top:2px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--vermelho);color:#fff;font-size:10px;line-height:17px;box-shadow:none}
+  html body .nav button.rodando::after{position:absolute;top:6px;left:calc(50% - 16px)}
+  html body .lateral-pe{flex:0 0 52px;margin:0}
+  html body .lateral-pe p{display:none}
+  html body #config-btn{width:52px}
+  html body #config-btn span{display:none}
+  html body .config-pop{bottom:64px;right:0;left:auto}
+  html body .toast,html body .envios{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* janelas viram folha que sobe de baixo */
+  html body .veu{place-items:end stretch;padding:40px 0 0}
+  html body .folha{width:100%;max-width:none;max-height:92vh;max-height:92dvh;border-radius:var(--r-tela) var(--r-tela) 0 0;padding:8px 16px calc(28px + env(safe-area-inset-bottom,0px));animation:folha-sobe .5s cubic-bezier(.32,.72,0,1) both}
+  html body .folha::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--tx3);opacity:.5;margin:0 auto 6px}
+  html body .sala-topo{margin:6px 8px 0}
+}
+@keyframes folha-sobe{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){
+  html body .folha{animation:aparecer .2s ease both}
+}
+
+/* ---------- 11. Acertos ---------- */
+html body .nav-rotulo{text-transform:none;letter-spacing:0}
+html body .cap.ver{outline-color:var(--ac)}
+html body .seg{flex-wrap:wrap;max-width:100%;border-radius:18px}
+html body .seg button{white-space:nowrap}
+html body .bpm{border:0;background:var(--sup);border-radius:var(--r-pill)}
+@media (max-width:860px){
+  html body .nav button > span:not(.qtd){letter-spacing:-.03em;text-overflow:clip}
+}
+html body .ene-pass{font-family:var(--f-livro);font-size:17px}
+@media (max-width:860px){html body .sala-topo{border-radius:var(--r-cartao)}}
+html body .pratica.rodando::before{background:conic-gradient(from var(--giro),transparent 0 52%,var(--ac) 80%,transparent 100%)}
+html body .vl,html body .escansao,html body .pont{font-family:var(--f-livro)}
+html body .vl small{font-family:var(--f-ui)}
