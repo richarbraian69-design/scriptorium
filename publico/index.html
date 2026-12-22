@@ -1363,8 +1363,8 @@ select[data-cls-etapa].campo.sel{padding-left:14px}
 .conteudo.so-vista{grid-template-columns:minmax(0,1fr);grid-template-areas:"vista"}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="movimento.css?v=20261222e">
-<link rel="stylesheet" href="scriptorium-apple.css?v=20261222d">
+<link rel="stylesheet" href="movimento.css?v=20261222f">
+<link rel="stylesheet" href="scriptorium-apple.css?v=20261222f">
 
 <div class="entrada" id="entrada" hidden></div>
 <div class="app" id="app">
@@ -1407,7 +1407,7 @@ select[data-cls-etapa].campo.sel{padding-left:14px}
 <div class="envios" id="envios" hidden></div>
 <div id="camada"></div>
 
-<script src="movimento.js?v=20261222e"></script>
+<script src="movimento.js?v=20261222f"></script>
 <script>
 (function(){
 "use strict";
@@ -1799,9 +1799,13 @@ function render(){
    está entrando volta com um atraso negativo (--dt) e continua de onde estava. */
 var RV={chave:null,t0:0};
 /* Menu da esquerda recolhido (só no computador; no celular a fileira de baixo fica sempre). */
+var espiaMenu=null;
 function menuRecolhido(sim){
   var a=document.getElementById('app'), b=document.getElementById('menu-tg'); if(!a||!b) return;
-  a.classList.toggle('recolhido',!!sim); lsSet('scr-menu',sim?'recolhido':'');
+  lsSet('scr-menu',sim?'recolhido':''); sim=!!sim;
+  /* recolhido, o menu também abre por cima quando o mouse passa na borda esquerda, como no JARVIS */
+  if(window.Mov){ if(!espiaMenu) espiaMenu=Mov.espiar(a,a.querySelector('.lateral'),{recolhido:function(){ return lsGet('scr-menu')==='recolhido'; }, preso:function(){ return !document.getElementById('config-pop').hidden; }}); espiaMenu.atualiza(); }
+  else a.classList.toggle('recolhido',sim);
   b.setAttribute('aria-expanded',String(!sim)); b.setAttribute('aria-label',sim?'Mostrar o menu':'Recolher o menu'); b.title=b.getAttribute('aria-label');
 }
 /* Seções que se recolhem (palavras, últimos estudos, últimos treinos): começam recolhidas e a escolha fica guardada. */
@@ -3679,7 +3683,7 @@ document.addEventListener('click',function(ev){
     case 'dic-modo': if(DIC.modo!==el.dataset.m){ DIC.modo=el.dataset.m; DIC.msg=''; dicNum++; DIC.esperando=false; repintarBlocoDic(); } break;
     case 'cor-caderno': guardarCorrecaoNoCaderno(); break;
     case 'areas': S.modal={tipo:'areas'}; renderModal(); break;
-    case 'menu-tg': menuRecolhido(!document.getElementById('app').classList.contains('recolhido')); break;
+    case 'menu-tg': menuRecolhido(lsGet('scr-menu')!=='recolhido'); break;
     case 'recolher': var rk=el.dataset.k; RECOLHIDO[rk]=!recolhido(rk); lsSet('scr-recolhido',JSON.stringify(RECOLHIDO)); render(); break;
     case 'area-apagar': apagarArea(el.dataset.id); break;
     case 'f-arq-area': S.fArqArea=el.dataset.a; render(); break;
