@@ -1,6 +1,6 @@
 <title>Scriptorium</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<style>@import url("apple.css?v=20261222c") layer(apple);</style>
+<style>@import url("apple.css?v=20261222e") layer(apple);</style>
 <style>
 /* Identidade das "ilhas pretas" (19/11/2026, a mesma do JARVIS): fundo cinza-escuro, o conteúdo numa ilha preta colada no topo com os cantos de baixo arredondados, botões redondos pretos na coluna da esquerda, quadrados escuros de borda fina, barras brancas, laranja só no que está ativo, fonte do Mac. Sempre escuro; a cor do tempo litúrgico fica só no pontinho ao lado da data. */
 :root{
@@ -1363,7 +1363,7 @@ select[data-cls-etapa].campo.sel{padding-left:14px}
 .conteudo.so-vista{grid-template-columns:minmax(0,1fr);grid-template-areas:"vista"}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="movimento.css?v=20261222d">
+<link rel="stylesheet" href="movimento.css?v=20261222e">
 <link rel="stylesheet" href="scriptorium-apple.css?v=20261222d">
 
 <div class="entrada" id="entrada" hidden></div>
@@ -1407,7 +1407,7 @@ select[data-cls-etapa].campo.sel{padding-left:14px}
 <div class="envios" id="envios" hidden></div>
 <div id="camada"></div>
 
-<script src="movimento.js?v=20261222d"></script>
+<script src="movimento.js?v=20261222e"></script>
 <script>
 (function(){
 "use strict";
@@ -2296,12 +2296,9 @@ function itensMenu(linha){
 }
 function ligarMenus(){
   if(!window.Mov) return;
-  var vista=document.getElementById('vista'), so=false;
+  var vista=document.getElementById('vista');
   /* no link, o botão direito continua sendo o do navegador (copiar link, abrir em outra aba) */
   vista.addEventListener('contextmenu',function(ev){ if(ev.pointerType!=='touch'&&ev.target.closest('a')) ev.stopImmediatePropagation(); });
-  /* tocar fora só fecha o menu, sem acionar o que está embaixo */
-  document.addEventListener('pointerdown',function(ev){ so=!!document.querySelector('.mv-ctx.on')&&!ev.target.closest('.mv-ctx'); },true);
-  document.addEventListener('click',function(ev){ if(so&&ev.detail){ so=false; ev.preventDefault(); ev.stopPropagation(); } },true);
   Mov.menuContexto(vista,{seletor:'[data-mx]',itens:itensMenu});
   /* a classe que trava a seleção de texto fica só nas linhas: dicionário e Clássica também moram na vista */
   vista.classList.remove('mv-segura');
