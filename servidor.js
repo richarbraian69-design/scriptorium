@@ -703,7 +703,11 @@ jarvis.post('/sessoes', rota((req, res) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) throw new Erro('Data no formato AAAA-MM-DD.');
   const s = { pratica, data, minutos, notas: String(b.notas || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 500), criado: new Date().toISOString(), via: 'jarvis' };
   if (pratica === 'latim') { s.cap = Math.max(1, Math.min(35, parseInt(b.cap, 10) || Number((docDe('estado/latim') || {}).atual) || 1)); s.partes = []; }
-  else s.itens = [];
+  else {   // os exercícios feitos, como a tela grava, para o "último treino" de cada um andar
+    const validos = new Set(((docDe('estado/violino') || {}).exercicios || []).map(e => e.id));
+    s.itens = (Array.isArray(b.itens) ? b.itens : []).filter(i => i && validos.has(i.ex)).slice(0, 30)
+      .map(i => { const it = { ex: i.ex }, min = Number(i.minutos), bpm = parseInt(i.bpm, 10); if (min > 0 && min <= 600) it.minutos = min; if (bpm >= 30 && bpm <= 240) it.bpm = bpm; return it; });
+  }
   const sid = novoId('j'); escrever(caminho('sessoes', sid), s, 'jarvis');
   res.json({ ok: true, sessao: Object.assign({ id: sid }, s) });
 }));
