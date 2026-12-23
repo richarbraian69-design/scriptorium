@@ -1,6 +1,6 @@
 <title>Scriptorium</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<style>@import url("apple.css?v=20261222e") layer(apple);</style>
+<style>@import url("apple.css?v=20261222g") layer(apple);</style>
 <style>
 /* Identidade das "ilhas pretas" (19/11/2026, a mesma do JARVIS): fundo cinza-escuro, o conteúdo numa ilha preta colada no topo com os cantos de baixo arredondados, botões redondos pretos na coluna da esquerda, quadrados escuros de borda fina, barras brancas, laranja só no que está ativo, fonte do Mac. Sempre escuro; a cor do tempo litúrgico fica só no pontinho ao lado da data. */
 :root{
@@ -1125,7 +1125,7 @@ label.chip:has(input:focus-visible){outline:2px solid var(--ac);outline-offset:2
 .ligando .cls-inf{stroke-dasharray:1;animation:liga-desenha .5s var(--suave) both;animation-delay:var(--df,0ms)}
 .cls-ficha.abrindo{animation:cartao-entra .4s var(--suave) both;animation-delay:var(--dt,0ms)}
 /* baixando textos: uma luz corre pela palavra */
-.cls-girando{background:linear-gradient(90deg,transparent 0 35%,var(--forte) 50%,transparent 65% 100%) 130% 0/230% 100% no-repeat,linear-gradient(var(--ac),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent;animation:luz-corre 2.4s linear infinite;animation-delay:var(--fase,0ms)}
+.cls-girando{background:linear-gradient(90deg,transparent 0 35%,var(--forte) 50%,transparent 65% 100%) 130% 0/230% 100% no-repeat,linear-gradient(var(--ac-tx),var(--ac-tx));-webkit-background-clip:text;background-clip:text;color:transparent;animation:luz-corre 2.4s linear infinite;animation-delay:var(--fase,0ms)}
 
 @media (hover:none){.nav button:hover,#config-btn:hover,.cap:hover,.cls-chip:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1363,8 +1363,8 @@ select[data-cls-etapa].campo.sel{padding-left:14px}
 .conteudo.so-vista{grid-template-columns:minmax(0,1fr);grid-template-areas:"vista"}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="movimento.css?v=20261222f">
-<link rel="stylesheet" href="scriptorium-apple.css?v=20261222f">
+<link rel="stylesheet" href="movimento.css?v=20261222g">
+<link rel="stylesheet" href="scriptorium-apple.css?v=20261222g">
 
 <div class="entrada" id="entrada" hidden></div>
 <div class="app" id="app">
@@ -1407,7 +1407,7 @@ select[data-cls-etapa].campo.sel{padding-left:14px}
 <div class="envios" id="envios" hidden></div>
 <div id="camada"></div>
 
-<script src="movimento.js?v=20261222f"></script>
+<script src="movimento.js?v=20261222g"></script>
 <script>
 (function(){
 "use strict";
